@@ -246,13 +246,15 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         };
       }).filter(Boolean);
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
-      return [layer,{status,jobs:ids,evidence,tests:testEvidence,test_summary:{total:testEvidence.length,wired:wiredTestEvidence.length,not_wired:testEvidence.filter(test => test.execution_state === "NOT_WIRED").length,status:testLayerStatus || "NOT_RUN"},first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
+      return [layer,{status,jobs:ids,evidence,tests:testEvidence,test_summary:{total:testEvidence.length,wired:wiredTestEvidence.length,not_wired:testEvidence.filter(test => test.execution_state === "NOT_WIRED").length,status:testLayerStatus || "NOT_RUN"},first_error:null,first_issue:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
     const firstFailedLayer = Object.entries(layers).find(([,layer]) => layer.status === "FAIL");
     const firstFailed = firstFailedLayer?.[1].evidence.find(x => x.status === "FAIL");
-    return {id,name,status,layers,first_error:null,first_failure_layer:firstFailedLayer?.[0] || null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
+    const firstIssueLayer = Object.entries(layers).find(([,layer]) => layer.status !== "PASS");
+    const firstIssueEvidence = firstIssueLayer?.[1].evidence.find(item => item.status !== "PASS");
+    return {id,name,status,layers,first_error:null,first_issue:null,first_issue_layer:firstIssueLayer?.[0] || null,first_issue_status:firstIssueLayer?.[1].status || null,first_issue_job:firstIssueEvidence?.job || null,first_issue_url:firstIssueEvidence?.url || null,first_failure_layer:firstFailedLayer?.[0] || null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
   });
   const raw = Object.fromEntries(Object.entries(GATE_ENV).map(([k,v])=>[k,env[v]]));
   const gates = Object.fromEntries(Object.entries(raw).map(([name,result])=>[
@@ -361,8 +363,16 @@ async function main() {
           layer.first_error = `Global quality-suite failure (file-level attribution not isolated): ${detail}`;
           layer.first_error_scope = "global_quality_suite";
         }
+        if (!layer.first_error) {
+          const firstNonPass = layer.evidence.find(item => item.status !== "PASS")
+            || layer.tests.flatMap(item => item.execution || []).find(item => item.status !== "PASS");
+          layer.first_issue = firstNonPass
+            ? `${firstNonPass.status}: ${firstNonPass.job || firstNonPass.path || "mapped test evidence"}`
+            : layer.status !== "PASS" ? `${layer.status}: no directly executed evidence for this layer` : null;
+        }
       }
       domain.first_error = Object.values(domain.layers).map(layer => layer.first_error).find(Boolean) || null;
+      domain.first_issue = Object.values(domain.layers).map(layer => layer.first_issue).find(Boolean) || null;
     }
   }
   await mkdir("artifacts",{recursive:true});
@@ -372,10 +382,10 @@ async function main() {
     const testLinks = (layer.tests || []).slice(0,2).filter(test => test.source_url).map(test => `[test: ${test.path.split("/").pop()}](${test.source_url}) · ${test.status}`);
     const testSummary = layer.test_summary?.total ? `tests: ${layer.test_summary.wired}/${layer.test_summary.total} wired; ${layer.test_summary.not_wired} unwired` : "";
     const artifactLinks = layer.artifacts.map(item => `[artifact: ${item.name}](${item.url})`);
-    const error = layer.first_error ? `error: ${clean(layer.first_error).replaceAll("|","\\|")}` : "";
+    const error = layer.first_error ? `error: ${clean(layer.first_error).replaceAll("|","\\|")}` : layer.first_issue ? `first issue: ${clean(layer.first_issue).replaceAll("|","\\|")}` : "";
     return [`**${layer.status}**`, ...jobLinks, testSummary, ...testLinks, error, ...artifactLinks].filter(Boolean).join("<br>") || "NOT_RUN";
   };
-  const rows=report.domains.map(d=>`| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(layer => layerCell(d.layers[layer])).join(" | ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${clean(d.first_error||"—").replaceAll("|","\\|")} |`).join("\n");
+  const rows=report.domains.map(d=>`| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(layer => layerCell(d.layers[layer])).join(" | ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${clean(d.first_error||d.first_issue||"—").replaceAll("|","\\|")} |`).join("\n");
   const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Test inventory: ${report.coverage.test_inventory_wired}/${report.coverage.test_inventory_total} wired; ${report.coverage.test_inventory_not_wired} unwired; test-file mappings cover ${report.coverage.test_inventory_domain_layer_cells} cells. Combined direct-job and test evidence covers ${report.coverage.domain_layers_with_any_evidence}/144 cells; ${report.coverage.domain_layers_without_any_evidence} have neither.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; individual UI/UX assertions and screenshot artifacts are linked in the corresponding domain/layer cells.\n- Migration provenance: **${report.migration_provenance.status}**; ${report.migration_provenance.count}/5 ordered migrations; SHA-256 verified: ${report.migration_provenance.checksum.verified ? "yes" : "no"}; Git provenance verified: ${report.migration_provenance.provenance_verified ? "yes" : "no"}.\n\n| ID | Domain | Status | Database | Business Process | Backend/API | Integrations | Security | UI | UX | Performance | First failing job | First error |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n${rows}\n\n### Hosted migration provenance\n\n| Sequence | Migration | SHA-256 | Git blob | Provenance commit |\n|---:|---|---|---|---|\n${report.migration_provenance.migrations?.map(m => `| ${m.sequence} | ${m.filename} | ` + "`" + `${m.sha256}` + "`" + ` | ` + "`" + `${m.git_blob}` + "`" + ` | ` + "`" + `${m.commit}` + "`" + ` |`).join("\n") || "| — | Manifest unavailable | — | — | — |"}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY,md);
   console.log(JSON.stringify(report,null,2));
