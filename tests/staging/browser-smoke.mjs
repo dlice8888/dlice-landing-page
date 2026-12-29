@@ -72,6 +72,11 @@ async function assertNotVercelProtection(page) {
     throw new Error("BLOCKED: Vercel Deployment Protection intercepted Preview. Configure Actions secret VERCEL_AUTOMATION_BYPASS_SECRET.");
   }
 }
+async function assertPreviewOnlyWorkspace(page, label) {
+  const visibleViews = await page.locator('.workspace > section[id$="View"]:visible').evaluateAll(nodes => nodes.map(node => node.id));
+  assert.deepEqual(visibleViews, [], `${label} preview exposes unrelated ERP views: ${visibleViews.join(", ")}`);
+}
+
 async function check(label, run) {
   try {
     await run();
@@ -101,6 +106,7 @@ try {
     assert.equal(await desktop.locator("#previewPosition").inputValue(), "owner");
     await desktop.locator("#previewModeNotice").waitFor({ state: "visible" });
     await desktop.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
+    await assertPreviewOnlyWorkspace(desktop, "Owner desktop");
     await desktop.screenshot({ path: "artifacts/ui-ux/erp-owner-desktop.png", fullPage: true });
     await desktop.getByRole("link", { name: "Halaman Login" }).waitFor({ state: "visible" });
     assert.equal(await desktop.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
@@ -119,6 +125,7 @@ try {
     await mobile.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
     await mobile.locator("#previewPosition").selectOption("cashier");
     await mobile.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
+    await assertPreviewOnlyWorkspace(mobile, "Cashier mobile");
     assert.equal(await mobile.locator("#previewPosition").inputValue(), "cashier");
     await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").waitFor({ state: "visible" });
     const selectedPositionLabel = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
@@ -147,6 +154,7 @@ try {
     await mobile.locator('#mobileNav [data-view="production"]').click();
     const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
     assert.ok((title || "").includes("Produksi & KDS"), `unexpected kitchen workspace: ${title}`);
+    await assertPreviewOnlyWorkspace(mobile, "Kitchen mobile");
     const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.scrollWidth <= viewport.width + 1, `kitchen workspace horizontal overflow: ${JSON.stringify(viewport)}`);
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-kitchen-lead-mobile.png", fullPage: true });
@@ -159,6 +167,7 @@ try {
     await mobile.locator('#mobileNav [data-view="inventory"]').click();
     const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
     assert.ok((title || "").includes("Persediaan & gudang"), `unexpected inventory workspace: ${title}`);
+    await assertPreviewOnlyWorkspace(mobile, "Inventory mobile");
     const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.scrollWidth <= viewport.width + 1, `inventory workspace horizontal overflow: ${JSON.stringify(viewport)}`);
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-inventory-controller-mobile.png", fullPage: true });
@@ -207,6 +216,7 @@ try {
     await procurement.locator('#desktopNav [data-view="purchasing"]').click();
     const title = await procurement.locator("#previewWorkspacePanel h2").first().textContent();
     assert.ok((title || "").includes("Purchasing") || (title || "").includes("Pengadaan"), `unexpected procurement workspace: ${title}`);
+    await assertPreviewOnlyWorkspace(procurement, "Procurement desktop");
     const overflow = await procurement.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, "procurement workspace has horizontal overflow at desktop width");
     await procurement.screenshot({ path: "artifacts/ui-ux/erp-procurement-desktop.png", fullPage: true });
