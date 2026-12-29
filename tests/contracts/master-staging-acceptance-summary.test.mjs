@@ -616,8 +616,8 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
     GITHUB_REPOSITORY: "dlice8888/dlice-landing-page",
     GITHUB_SERVER_URL: "https://github.com",
   });
-  assert.equal(report.coverage.test_inventory_total, 263);
-  assert.equal(report.coverage.test_inventory_wired, 263);
+  assert.equal(report.coverage.test_inventory_total, 264);
+  assert.equal(report.coverage.test_inventory_wired, 264);
   assert.equal(report.coverage.test_inventory_not_wired, 0);
   assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
   assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
