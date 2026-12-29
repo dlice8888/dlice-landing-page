@@ -126,7 +126,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         const job = byName.get(jobId);
         return jobId === "browser-smoke" && !job?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success");
       });
-      const status = captureOnly ? "NOT_RUN" : ids.length ? aggregate(statuses) : "NOT_RUN";
+      const rawStatus = ids.length ? aggregate(statuses) : "NOT_RUN";
+      const status = captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus;
       const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
       return [layer,{status,jobs:ids,evidence,first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];

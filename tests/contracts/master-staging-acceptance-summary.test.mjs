@@ -601,3 +601,15 @@ test("visual capture becomes validated only when the dedicated desktop/mobile as
   const captureOnly = buildAcceptanceSummary(base, [{ ...job, steps: [] }], artifact);
   assert.equal(captureOnly.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
 });
+
+
+test("responsive UI/UX assertion failures remain FAIL and are not hidden as screenshot-only NOT_RUN", () => {
+  const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
+  const failedJob = { id: 10, name: "Staging browser smoke", conclusion: "failure", status: "completed", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "failure" }] };
+  const report = buildAcceptanceSummary(base, [failedJob], [{ id: 99, name: "staging-browser-smoke-results-42" }]);
+  for (const id of ["D15", "D18"]) {
+    const domain = report.domains.find(x => x.id === id);
+    assert.equal(domain.layers.ui.status, "FAIL");
+    assert.equal(domain.layers.ux.status, "FAIL");
+  }
+});
