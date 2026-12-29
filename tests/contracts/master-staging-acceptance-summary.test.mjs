@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { buildAcceptanceSummary, extractFirstErrorLine } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -497,6 +497,14 @@ test("a passing security subcheck cannot waive other skipped tenant-security evi
     { checks },
   );
   assert.equal(report.domains.find(item => item.id === "D16").layers.security.status, "PARTIAL");
+});
+
+test("UI validation parser accepts valid JSON and legacy literal newline suffix", () => {
+  const report = { checks: [{ label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" }] };
+  const json = JSON.stringify(report, null, 2);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\n")), report);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\\\n")), report);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
 });
 
 test("first error extraction ignores package-script placeholder text and captures browser assertion failures", () => {
