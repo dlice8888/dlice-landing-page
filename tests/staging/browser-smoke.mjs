@@ -31,11 +31,12 @@ async function configurePage(page) {
   if (bypassSecret) {
     await page.route("**/*", async route => {
       const requestUrl = new URL(route.request().url());
-      if (requestUrl.hostname === parsed.hostname) {
-        await route.continue({ headers: { ...route.request().headers(), "x-vercel-protection-bypass": bypassSecret } });
-      } else {
-        await route.continue();
-      }
+      const headers = { ...route.request().headers() };
+      // Vercel's bypass credential is scoped to the Preview origin. Never leak it to
+      // Supabase or third-party font/CDN requests, where it breaks CORS preflight.
+      delete headers["x-vercel-protection-bypass"];
+      if (requestUrl.origin === parsed.origin) headers["x-vercel-protection-bypass"] = bypassSecret;
+      await route.continue({ headers });
     });
   }
 }

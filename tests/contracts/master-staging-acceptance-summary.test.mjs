@@ -621,3 +621,11 @@ test("Vercel deployment bypass header is scoped to the Staging Preview origin on
   assert.ok(browser.includes("requestUrl.hostname === parsed.hostname"));
   assert.ok(!browser.includes("setExtraHTTPHeaders"), "global extra headers leak the Vercel bypass header to cross-origin Supabase and font requests");
 });
+
+
+test("browser smoke scopes the Vercel bypass credential to the exact Preview origin", async () => {
+  const source = await readFile(new URL("../staging/browser-smoke.mjs", import.meta.url), "utf8");
+  assert.match(source, /delete headers\["x-vercel-protection-bypass"\]/);
+  assert.match(source, /requestUrl\.origin === parsed\.origin/);
+  assert.match(source, /Never leak it to/);
+});
