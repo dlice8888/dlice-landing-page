@@ -473,6 +473,42 @@ test("first error extraction ignores Git checkout branch names and prefers real 
   assert.equal(extractFirstErrorLine(log), "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute");
 });
 
+test("first error extraction ignores package-script placeholder text and captures browser assertion failures", () => {
+  const log = [
+    '2026-12-29T11:30:32Z "test": "echo "Error: no test specified" && exit 1"',
+    "2026-12-29T11:30:56Z FAIL BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED expected 423 denial",
+    "##[error]Process completed with exit code 1.",
+  ].join(String.fromCharCode(10));
+  assert.equal(extractFirstErrorLine(log), "2026-12-29T11:30:56Z FAIL BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED expected 423 denial");
+});
+
+test("browser security probe failure does not downgrade independently passing UI and UX checks", () => {
+  const browserJob = {
+    id: 12345, name: "Staging browser smoke", status: "completed", conclusion: "failure",
+    html_url: "https://github.com/dlice8888/dlice-landing-page/actions/runs/42/job/12345",
+    steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "failure" }],
+  };
+  const uiReport = { checks: [
+    { label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" },
+    { label: "BROWSER-MOBILE-ERP-LOAD", status: "PASS" },
+    { label: "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", status: "FAIL" },
+    { label: "BROWSER-MOBILE-HOMEPAGE", status: "PASS" },
+  ] };
+  const report = buildAcceptanceSummary(
+    { ...passing, GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
+    [browserJob],
+    [{ id: 987, name: "staging-browser-smoke-results-42" }],
+    uiReport,
+  );
+  for (const id of ["D01", "D02", "D15", "D18"]) {
+    const domain = report.domains.find(item => item.id === id);
+    assert.equal(domain.layers.ui.status, "PASS", id + " UI is evaluated from its own desktop/mobile checks");
+    assert.equal(domain.layers.ux.status, "PASS", id + " UX is evaluated from its own responsive checks");
+    assert.equal(domain.layers.ui.evidence[0].workflow_job_status, "FAIL", "retain the aggregate workflow job failure for traceability");
+  }
+  assert.equal(report.visual_capture.status, "CAPTURED_AND_VALIDATED");
+});
+
 test("acceptance contract vocabulary includes every status emitted by the dashboard", async () => {
   const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
   for (const status of ["PASS", "PARTIAL", "FAIL", "BLOCKED", "SKIPPED", "IN_PROGRESS", "NOT_RUN"]) {
