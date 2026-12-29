@@ -103,10 +103,10 @@ security probe must not downgrade independently passing UI/UX evidence.
 | Domain | UI/UX check IDs | Screenshot evidence |
 |---|---|---|
 | D01 Executive Command Center | `BROWSER-DESKTOP-ERP-LOAD`; `BROWSER-MOBILE-HOMEPAGE` | Owner desktop; Landing mobile |
-| D02 POS & Checkout | `BROWSER-MOBILE-ERP-LOAD` | Cashier mobile |
-| D04 Kitchen & Production | `BROWSER-MOBILE-KITCHEN-WORKSPACE` | Kitchen Lead mobile |
-| D06 Inventory & Warehouse | `BROWSER-MOBILE-INVENTORY-WORKSPACE` | Inventory Controller mobile |
-| D07 Procurement & Supplier | `BROWSER-DESKTOP-PROCUREMENT-WORKSPACE` | Procurement Officer desktop |
+| D02 POS & Checkout | `BROWSER-MOBILE-ERP-LOAD`; `BROWSER-DESKTOP-CASHIER-WORKSPACE` | Cashier mobile + desktop |
+| D04 Kitchen & Production | `BROWSER-MOBILE-KITCHEN-WORKSPACE`; `BROWSER-DESKTOP-KITCHEN-WORKSPACE` | Kitchen Lead mobile + desktop |
+| D06 Inventory & Warehouse | `BROWSER-MOBILE-INVENTORY-WORKSPACE`; `BROWSER-DESKTOP-INVENTORY-WORKSPACE` | Inventory Controller mobile + desktop |
+| D07 Procurement & Supplier | `BROWSER-DESKTOP-PROCUREMENT-WORKSPACE`; `BROWSER-MOBILE-PROCUREMENT-WORKSPACE` | Procurement Officer desktop + mobile |
 | D15 Admin & Access Control | `BROWSER-DESKTOP-ERP-LOAD`; `BROWSER-MOBILE-ERP-LOAD` | Owner desktop; Cashier mobile |
 | D18 Quality / Compliance / Security | Desktop/mobile shell and homepage checks | Desktop/mobile baseline |
 
@@ -138,9 +138,9 @@ Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKI
 
 ## Pemetaan job dan status coverage
 
-Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini: **89 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **55 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
+Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini pada baseline dashboard terakhir: **99 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **45 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
 
-Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Screenshot browser yang tersedia adalah bukti shell ERP dan landing page, bukan bukti bahwa seluruh 18 domain UI/UX telah lulus.
+Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Browser smoke kini memeriksa Cashier/POS, Kitchen/KDS, Inventory/Warehouse, dan Procurement/Purchasing pada desktop dan mobile dengan check ID serta screenshot terpisah. Bukti tersebut hanya berlaku untuk workspace yang benar-benar diuji; tidak menggeneralisasi kelulusan UI/UX seluruh 18 domain.
 
 ## Status implementasi saat kontrak dibuat
 
