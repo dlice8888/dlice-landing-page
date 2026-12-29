@@ -1510,8 +1510,10 @@
         "integrations",
         "security"
       ],
-      "execution_job_ids": [],
-      "execution_state": "NOT_WIRED"
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
     },
     {
       "path": "supabase/functions/staging-tenant-session/claims_test.ts",
@@ -1523,8 +1525,10 @@
         "backend_api",
         "security"
       ],
-      "execution_job_ids": [],
-      "execution_state": "NOT_WIRED"
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
     },
     {
       "path": "tests/contracts/admin-access-review-recovery-support-workflows.test.mjs",
@@ -5317,8 +5321,10 @@
         "backend_api",
         "security"
       ],
-      "execution_job_ids": [],
-      "execution_state": "NOT_WIRED"
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
     }
   ]
 }
