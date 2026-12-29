@@ -664,6 +664,16 @@ test("browser screenshot artifacts are reported as capture, never as UI/UX PASS"
   assert.equal(report.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
   assert.equal(report.visual_capture.artifacts[0].url, "https://github.com/dlice8888/dlice-landing-page/actions/runs/42/artifacts/99");
   assert.ok(report.domains.every(d => d.layers.ui.status === "NOT_RUN" && d.layers.ux.status === "NOT_RUN"));
+  const successfulJobWithoutParsedChecks = {
+    id: 11, name: "Staging browser smoke", conclusion: "success", status: "completed",
+    steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }],
+  };
+  const missingReport = buildAcceptanceSummary(
+    { ...passing, GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
+    [successfulJobWithoutParsedChecks],
+    [{ id: 99, name: "staging-browser-smoke-results-42" }],
+  );
+  assert.ok(missingReport.domains.every(d => d.layers.ui.status === "NOT_RUN" && d.layers.ux.status === "NOT_RUN"));
 });
 
 test("domain evidence resolves YAML job IDs through needs results and keeps skipped work out of PASS", () => {
