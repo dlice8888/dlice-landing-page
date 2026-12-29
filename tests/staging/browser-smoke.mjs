@@ -22,12 +22,37 @@ if (!parsed.hostname.endsWith(".vercel.app") || ["dlice.vercel.app", "dlice-land
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const results = [];
-const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_requests: [], http_errors: [] };
+const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_requests: [], http_errors: [], expected_fail_closed_denials: [] };
 await mkdir("artifacts/ui-ux", { recursive: true });
 async function configurePage(page) {
-  page.on("console", message => { if (message.type() === "error") runtimeDiagnostics.console_errors.push(message.text().slice(0, 300)); });
+  page.on("console", message => {
+    if (message.type() !== "error") return;
+    const text = message.text();
+    if (/server responded with a status of 423/i.test(text) && runtimeDiagnostics.expected_fail_closed_denials.length) return;
+    runtimeDiagnostics.console_errors.push(text.slice(0, 300));
+  });
   page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
-  page.on("response", response => { if (response.status() >= 400) runtimeDiagnostics.http_errors.push({ status: response.status(), method: response.request().method(), url: response.url().slice(0, 500) }); });
+  page.on("response", async response => {
+    if (response.status() < 400) return;
+    const request = response.request();
+    const url = new URL(response.url());
+    if (response.status() === 423 && request.method() === "POST" && url.pathname === "/functions/v1/dlice-orders") {
+      let payload = {};
+      let body = {};
+      try { payload = request.postDataJSON() || {}; } catch {}
+      try { body = await response.json(); } catch {}
+      const protectedActions = new Set(["list-online-branches", "list-products", "create-order"]);
+      const expectedMessage = typeof body.error === "string" && /routing tenant dan isolasi katalog\/pesanan terverifikasi/i.test(body.error);
+      if (protectedActions.has(payload.action) && expectedMessage && response.headers()["access-control-allow-origin"] === parsed.origin) {
+        runtimeDiagnostics.expected_fail_closed_denials.push({
+          status: response.status(), action: payload.action, url: response.url().slice(0, 500),
+          reason: "PUBLIC_TENANT_ROUTING_RELEASED=false; deny-by-design",
+        });
+        return;
+      }
+    }
+    runtimeDiagnostics.http_errors.push({ status: response.status(), method: request.method(), url: response.url().slice(0, 500) });
+  });
   page.on("requestfailed", request => runtimeDiagnostics.failed_requests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || ""}`.slice(0, 400)));
   if (bypassSecret) {
     await page.route("**/*", async route => {
@@ -113,6 +138,15 @@ try {
     const mobileLabel = await mobile.locator("#previewPosition").evaluate(el => ({ label: el.getAttribute("aria-label"), labelledBy: el.getAttribute("aria-labelledby"), id: el.id }));
     assert.ok(mobileLabel.label || mobileLabel.labelledBy || await mobile.locator(`label[for="${mobileLabel.id}"]`).count(), "mobile jobdesk selector must have an accessible name");
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-cashier-mobile.png", fullPage: true });
+  });
+
+  await check("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", async () => {
+    assert.ok(runtimeDiagnostics.expected_fail_closed_denials.length > 0,
+      "expected 423 denial was not observed for a protected public tenant-routing action");
+    for (const denial of runtimeDiagnostics.expected_fail_closed_denials) {
+      assert.ok(["list-online-branches", "list-products", "create-order"].includes(denial.action));
+      assert.equal(denial.status, 423);
+    }
   });
 
   const homepage = await browser.newPage({ viewport: { width: 390, height: 844 } });
