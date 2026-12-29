@@ -724,6 +724,16 @@ test("missing or unexecuted tenant probes remain BLOCKED and never inherit a par
   assert.equal(tenant.missing.length,14);
   assert.equal(tenant.pass,1);
 });
+test("missing tenant sub-suite artifact is BLOCKED even when the combined job fails", () => {
+  const report = buildAcceptanceSummary(
+    { ...passing, TENANT: "failure", JOB_RESULTS: JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:78,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+  );
+  assert.equal(report.gates.tenant_isolation_p01_p15,"BLOCKED");
+  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15,"tenant_isolation_subsuite_artifact_missing");
+  const tenantDomain = report.domains.find(domain=>domain.id==="D16");
+  assert.equal(tenantDomain.layers.security.evidence.find(item=>item.subcheck==="P01-P15 tenant-isolation JSONL").status,"BLOCKED");
+});
 test("cross-module Finance denial blocked before authorization is not mislabeled as an authorization PASS", () => {
   const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"BLOCKED",executed:true,authorizationEvaluated:false,evidence:{httpStatus:423}}));
   assert.equal(cross.finance_own_tenant_read.status,"BLOCKED");
