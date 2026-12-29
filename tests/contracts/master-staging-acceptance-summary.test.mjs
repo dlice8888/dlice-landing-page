@@ -701,7 +701,7 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
 
 
 test("P01-P15 domain evidence is attributed from its own JSONL sub-suite, independently of the combined job failure", () => {
-  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:\`P\${String(index+1).padStart(2,"0")}\`,status:"PASS",executed:true}));
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:"P"+String(index+1).padStart(2,"0"),status:"PASS",executed:true}));
   const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
   const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"FAIL",executed:true,authorizationEvaluated:true,evidence:{httpStatus:500}}));
   const report = buildAcceptanceSummary(
