@@ -702,6 +702,20 @@ jobs:
             20261227162100
             20261228120000
           )
+          expected_sha256=(
+            b69d6a03f0696d9b2265734cee8c09616a3e8c3f0eb165e67ecee283fae8fdcf
+            bfc3f02c400e8ced844ed0bf480c8f36b5fe8baa7fa9dfce8354343c8810292a
+            92c18cf821da25079d4490e5bce846150f4b31a41d8a689f6b092fd075f8168f
+            3a6b6f0859c1074a92596ad362417f7da7dc9dfe2863d452fbf58c9832f79c09
+            5128462c5a5912c4fec00d16665a18e1f7d6e4f45c48d2c9b3796e47de0097a0
+          )
+          expected_commits=(
+            c0f06023a36c0783779bb154830bc9f17e6ece0b
+            a3669d245e1e5ef15a8f67a3b5ef9d3fc75a1ee3
+            2df2f065c2fce9471361b6bdb351368979cce213
+            cd0a9238c43029f725a77d0d6bf69d0dc90adf16
+            47e77489688e2af9f1889d3ac7e77100a7d4cf9f
+          )
           sequence=0
           for version in "${expected[@]}"; do
             file="$(find supabase/migrations -maxdepth 1 -type f -name "${version}_*.sql" -print -quit)"
@@ -709,8 +723,25 @@ jobs:
             sequence=$((sequence + 1))
             filename="${file##*/}"
             checksum="$(sha256sum "$file" | awk '{print $1}')"
+            index=$((sequence - 1))
+            expected_checksum="${expected_sha256[$index]}"
+            expected_commit="${expected_commits[$index]}"
+            [[ "$checksum" == "$expected_checksum" ]] || {
+              echo "::error::SHA-256 mismatch for ${filename}; refusing to attest an unreviewed migration source."
+              exit 1
+            }
             blob="$(git rev-parse "HEAD:$file")"
-            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$sequence" "$version" "$filename" "$checksum" "$blob" "$GITHUB_SHA" >> "$manifest"
+            source_commit="$(git log -1 --format='%H' -- "$file")"
+            [[ "$source_commit" == "$expected_commit" ]] || {
+              echo "::error::Source provenance commit mismatch for ${filename}; expected ${expected_commit}, got ${source_commit:-missing}."
+              exit 1
+            }
+            git cat-file -e "${source_commit}^{commit}"
+            git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA" || {
+              echo "::error::Source provenance commit for ${filename} is not an ancestor of the candidate."
+              exit 1
+            }
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$sequence" "$version" "$filename" "$checksum" "$blob" "$source_commit" >> "$manifest"
           done
           if [[ "${CONFIRM_HOSTED_MIGRATION_DRY_RUN:-false}" == "true" ]]; then
             mapfile -t dry_run_versions < <(sed -nE 's/^[[:space:]]*[•*-][[:space:]]*([0-9]{14})_.*$/\1/p' /tmp/staging-migration-dry-run.txt)
@@ -2495,7 +2526,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
