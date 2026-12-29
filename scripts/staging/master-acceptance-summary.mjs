@@ -96,6 +96,12 @@ async function firstError(job, token, apiBase) {
     return line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`;
   } catch (error) { return clean(`First failing step: ${failedStep}; ${error.message}`); }
 }
+export function parseUiValidationReport(content) {
+  const source = Buffer.isBuffer(content) ? content.toString("utf8") : String(content ?? "");
+  // Older browser artifacts ended with the two literal characters "\\n".
+  // Accept them for historical evidence while the producer now emits a real newline.
+  return JSON.parse(source.replace(/\\\\n\\s*$/, "").trimEnd());
+}
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
@@ -252,7 +258,7 @@ async function main() {
           if (!response.ok) throw new Error(`artifact download returned HTTP ${response.status}`);
           const entries=unzipEntries(Buffer.from(await response.arrayBuffer()));
           const uiFile=entries.find(file => file.name.endsWith("ui-ux-validation.json"));
-          if (uiFile) browserUiReport=JSON.parse(uiFile.content.toString("utf8"));
+          if (uiFile) browserUiReport=parseUiValidationReport(uiFile.content);
         } catch(error) { console.error("Browser UI/UX evidence lookup warning:",clean(error.message)); }
       }
     } catch(error) { console.error("Evidence API lookup warning:",clean(error.message)); }
