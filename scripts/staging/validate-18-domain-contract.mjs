@@ -56,6 +56,15 @@ assert.equal(contract.test_inventory.filter(test => test.execution_state === "NO
 assert.ok(contract.test_inventory.every(test => test.execution_job_ids.includes("quality-contracts")), "every discovered test must execute under the master quality job");
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const qualitySuite = readFileSync(".github/actions/quality-suite/action.yml", "utf8");
+assert.match(workflow, /uses: \.\/\.github\/actions\/quality-suite/, "master quality job must execute the consolidated quality suite");
+for (const test of contract.test_inventory) {
+  if (test.path.startsWith("tests/contracts/")) {
+    assert.ok(qualitySuite.includes("node --test tests/contracts/*.test.mjs"), test.path + " must be included by the contract-test glob");
+  } else {
+    assert.ok(qualitySuite.includes(test.path), test.path + " must be explicitly executed by the quality suite");
+  }
+}
 const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
   .map(match => match[1])
   .filter(id => !["workflow_dispatch","push","pull_request","schedule"].includes(id) && id !== "acceptance-summary")
