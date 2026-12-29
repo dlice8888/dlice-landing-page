@@ -609,6 +609,10 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
   assert.equal(report.coverage.test_inventory_wired, 263);
   assert.equal(report.coverage.test_inventory_not_wired, 0);
   assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
+  assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
+  assert.equal(report.coverage.domain_layers_without_any_evidence, 20);
+  assert.equal(report.coverage.test_only_domain_layers, 25);
+  assert.equal(report.coverage.job_only_domain_layers, 21);
   const franchise = report.domains.find(domain => domain.id === "D13");
   assert.ok(franchise.layers.business_process.tests.some(test => test.path === "tests/contracts/franchise-expansion-contract.test.mjs"));
   const wired = report.test_inventory.tests.find(test => test.path === "supabase/functions/staging-tenant-session/claims_test.ts");
