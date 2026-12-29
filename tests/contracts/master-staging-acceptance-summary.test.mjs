@@ -671,9 +671,9 @@ test("dashboard attributes the first skipped or unrun layer as an issue without 
     [{ id: 77, name: "Staging browser smoke", conclusion: "skipped", status: "completed", html_url: "https://github.com/example/job/77" }],
   );
   const owner = report.domains.find(domain => domain.id === "D01");
-  assert.equal(owner.layers.ui.status, "NOT_RUN");
+  assert.equal(owner.layers.ui.status, "PARTIAL");
   assert.equal(owner.layers.ui.first_error, null);
-  assert.ok(owner.layers.ui.first_issue);
+  assert.match(owner.layers.ui.first_issue, /SKIPPED/);
   assert.ok(owner.first_issue);
 });
 
