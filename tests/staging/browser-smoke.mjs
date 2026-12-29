@@ -73,8 +73,10 @@ async function assertNotVercelProtection(page) {
   }
 }
 async function assertPreviewOnlyWorkspace(page, label) {
-  const visibleViews = await page.locator('.workspace > section[id$="View"]:visible').evaluateAll(nodes => nodes.map(node => node.id));
-  assert.deepEqual(visibleViews, [], `${label} preview exposes unrelated ERP views: ${visibleViews.join(", ")}`);
+  const visibleViews = await page.locator('#app section[id$="View"]:visible').evaluateAll(nodes => nodes.map(node => node.id));
+  assert.deepEqual(visibleViews, [], `${label} preview exposes operational ERP views: ${visibleViews.join(", ")}`);
+  const liveProcurementControls = await page.locator("#supplierOwnershipPanel:visible, #receiptForm:visible").count();
+  assert.equal(liveProcurementControls, 0, `${label} preview exposes live supplier ownership or receiving controls`);
 }
 
 async function check(label, run) {
