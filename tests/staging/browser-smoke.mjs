@@ -223,7 +223,7 @@ try {
 
 const failed = results.filter((x) => x.status === "FAIL");
 const uiUxReport = { schema_version: 1, preview_host: parsed.hostname, checks: results, diagnostics: runtimeDiagnostics, summary: { passed: results.filter(x => x.status === "PASS").length, failed: failed.length, blocked: results.filter(x => x.status === "BLOCKED").length }, visual_validation: { desktop_viewport: "1440x900", mobile_viewports: ["Pixel 7", "390x844"], roles: ["owner","cashier","kitchen_lead","inventory_controller","procurement_officer"], checks: ["horizontal_overflow", "semantic_headings", "accessible_jobdesk_selector_name", "mobile_touch_target", "role_switch_interaction", "domain_workspace_rendering", "http_status", "deployment_protection"] } };
-await (await import("node:fs/promises")).writeFile("artifacts/ui-ux/ui-ux-validation.json", JSON.stringify(uiUxReport, null, 2) + "\\n");
+await (await import("node:fs/promises")).writeFile("artifacts/ui-ux/ui-ux-validation.json", JSON.stringify(uiUxReport, null, 2) + "\n");
 if (runtimeDiagnostics.console_errors.length || runtimeDiagnostics.page_errors.length || runtimeDiagnostics.http_errors.length) { console.error("FAIL browser runtime diagnostics", JSON.stringify(runtimeDiagnostics)); process.exitCode = 1; }
 const blocked = results.filter((x) => x.status === "BLOCKED");
 console.log(`Browser summary: ${results.filter((x) => x.status === "PASS").length} PASS, ${failed.length} FAIL, ${blocked.length} BLOCKED.`);
