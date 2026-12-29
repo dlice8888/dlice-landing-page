@@ -108,10 +108,10 @@ export function parseMigrationProvenanceManifest(manifestContent, checksumConten
   const header = "sequence\tversion\tfilename\tsha256\tgit_blob\tcommit";
   const rows = lines.slice(1).map(line => line.split("\t"));
   const actualChecksum = createHash("sha256").update(source).digest("hex");
-  const expectedChecksum = String(checksumContent ?? "").trim().split(/\\s+/)[0];
+  const expectedChecksum = String(checksumContent ?? "").trim().split(/\s+/)[0];
   const rowsValid = rows.length === expected.length && rows.every((row,index) =>
     row.length === 6 && Number(row[0]) === index + 1 && row[1] === expected[index]
-    && row[2] === `${row[1]}_${row[2].split("_").slice(1).join("_")}`
+    && row[2].startsWith(`${row[1]}_`)
     && /^[a-f0-9]{64}$/i.test(row[3]) && /^[a-f0-9]{40}$/i.test(row[4])
     && /^[a-f0-9]{40}$/i.test(row[5]));
   return {
