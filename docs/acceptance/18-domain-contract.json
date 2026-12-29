@@ -75,6 +75,9 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD"
           ]
         },
         {
@@ -83,6 +86,10 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD",
+            "BROWSER-MOBILE-HOMEPAGE"
           ]
         },
         {
@@ -156,6 +163,9 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-ERP-LOAD"
           ]
         },
         {
@@ -164,6 +174,9 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-ERP-LOAD"
           ]
         },
         {
@@ -303,13 +316,23 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-KITCHEN-WORKSPACE"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-KITCHEN-WORKSPACE"
+          ]
         },
         {
           "id": "performance",
@@ -441,13 +464,23 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-INVENTORY-WORKSPACE"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-MOBILE-INVENTORY-WORKSPACE"
+          ]
         },
         {
           "id": "performance",
@@ -515,13 +548,23 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"
+          ]
         },
         {
           "id": "performance",
@@ -1072,6 +1115,9 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD"
           ]
         },
         {
@@ -1080,6 +1126,10 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD",
+            "BROWSER-MOBILE-ERP-LOAD"
           ]
         },
         {
@@ -1298,6 +1348,10 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD",
+            "BROWSER-MOBILE-ERP-LOAD"
           ]
         },
         {
@@ -1306,6 +1360,11 @@
           "evidence_required": true,
           "job_ids": [
             "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-DESKTOP-ERP-LOAD",
+            "BROWSER-MOBILE-ERP-LOAD",
+            "BROWSER-MOBILE-HOMEPAGE"
           ]
         },
         {
