@@ -164,6 +164,36 @@ try {
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-inventory-controller-mobile.png", fullPage: true });
   });
 
+  await check("BROWSER-DESKTOP-CASHIER-WORKSPACE", async () => {
+    await desktop.locator("#previewPosition").selectOption("cashier");
+    await desktop.locator('#desktopNav [data-view="pos"]').click();
+    const title = await desktop.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.match(title || "", /POS|Kasir/i, `unexpected cashier workspace: ${title}`);
+    const viewport = await desktop.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `desktop cashier horizontal overflow: ${JSON.stringify(viewport)}`);
+    await desktop.screenshot({ path: "artifacts/ui-ux/erp-cashier-desktop.png", fullPage: true });
+  });
+
+  await check("BROWSER-DESKTOP-KITCHEN-WORKSPACE", async () => {
+    await desktop.locator("#previewPosition").selectOption("kitchen_lead");
+    await desktop.locator('#desktopNav [data-view="production"]').click();
+    const title = await desktop.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.match(title || "", /Produksi|Production/i, `unexpected desktop kitchen workspace: ${title}`);
+    const viewport = await desktop.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `desktop kitchen horizontal overflow: ${JSON.stringify(viewport)}`);
+    await desktop.screenshot({ path: "artifacts/ui-ux/erp-kitchen-lead-desktop.png", fullPage: true });
+  });
+
+  await check("BROWSER-DESKTOP-INVENTORY-WORKSPACE", async () => {
+    await desktop.locator("#previewPosition").selectOption("inventory_controller");
+    await desktop.locator('#desktopNav [data-view="inventory"]').click();
+    const title = await desktop.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.match(title || "", /Persediaan|Inventory/i, `unexpected desktop inventory workspace: ${title}`);
+    const viewport = await desktop.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `desktop inventory horizontal overflow: ${JSON.stringify(viewport)}`);
+    await desktop.screenshot({ path: "artifacts/ui-ux/erp-inventory-controller-desktop.png", fullPage: true });
+  });
+
   const procurement = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await configurePage(procurement);
   await check("BROWSER-DESKTOP-PROCUREMENT-WORKSPACE", async () => {
@@ -180,6 +210,18 @@ try {
     const overflow = await procurement.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, "procurement workspace has horizontal overflow at desktop width");
     await procurement.screenshot({ path: "artifacts/ui-ux/erp-procurement-desktop.png", fullPage: true });
+  });
+
+  await check("BROWSER-MOBILE-PROCUREMENT-WORKSPACE", async () => {
+    await mobile.locator("#previewPosition").selectOption("procurement_officer");
+    const label = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
+    assert.match(label || "", /(Procurement|Pengadaan).*?(Purchasing|Pengadaan)/, `unexpected mobile procurement role: ${label}`);
+    await mobile.locator('#mobileNav [data-view="purchasing"]').click();
+    const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.match(title || "", /Purchasing|Pengadaan/i, `unexpected mobile procurement workspace: ${title}`);
+    const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `mobile procurement horizontal overflow: ${JSON.stringify(viewport)}`);
+    await mobile.screenshot({ path: "artifacts/ui-ux/erp-procurement-mobile.png", fullPage: true });
   });
 
   await check("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", async () => {
