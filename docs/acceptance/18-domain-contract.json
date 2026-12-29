@@ -59,7 +59,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -304,7 +306,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -385,7 +389,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -399,13 +405,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "performance",
@@ -453,7 +463,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -539,7 +551,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -620,7 +634,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -757,7 +773,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -771,13 +789,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "performance",
@@ -900,7 +922,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -916,19 +940,25 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "performance",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         }
       ],
       "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
@@ -952,7 +982,9 @@
           "id": "business_process",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "backend_api",
@@ -1016,19 +1048,25 @@
           "id": "business_process",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -1100,7 +1138,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -1184,7 +1224,9 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "security",
@@ -1204,13 +1246,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "performance",
@@ -1278,13 +1324,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "performance",
