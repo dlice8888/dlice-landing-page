@@ -640,3 +640,16 @@ test("browser smoke records HTTP status, method and URL for every failing respon
   assert.match(source, /url: response\.url\(\)/);
   assert.match(source, /runtimeDiagnostics\.http_errors\.length/);
 });
+
+
+test("browser smoke recognizes only verified public tenant-routing 423 responses as expected fail-closed evidence", async () => {
+  const source = await readFile(new URL("../staging/browser-smoke.mjs", import.meta.url), "utf8");
+  assert.match(source, /expected_fail_closed_denials:\s*\[\]/);
+  assert.match(source, /response\.status\(\) === 423/);
+  assert.match(source, /protectedActions\.has\(payload\.action\)/);
+  assert.match(source, /expectedMessage/);
+  assert.match(source, /access-control-allow-origin/);
+  assert.match(source, /PUBLIC_TENANT_ROUTING_RELEASED=false; deny-by-design/);
+  assert.match(source, /BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED/);
+  assert.match(source, /runtimeDiagnostics\.http_errors\.push/);
+});
