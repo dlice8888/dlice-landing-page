@@ -25,7 +25,7 @@ for (const domain of contract.domains) {
   assert.equal(domain.status, "NOT_RUN", domain.id + " must not be pre-certified");
 }
 assert.ok(Array.isArray(contract.test_inventory), "test inventory must be explicit");
-assert.equal(contract.test_inventory.length, 263, "all discovered repository test files must be inventoried");
+assert.equal(contract.test_inventory.length, 264, "all discovered repository test files must be inventoried");
 assert.equal(new Set(contract.test_inventory.map(test => test.path)).size, contract.test_inventory.length, "test inventory paths must be unique");
 const knownDomainIds = new Set(expected);
 const knownLayerIds = new Set(layers);
