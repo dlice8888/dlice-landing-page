@@ -5676,7 +5676,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
         return fail("Akses settlement untuk tenant ini tidak diizinkan.",403,origin);
     }
     let q=admin.from("payment_settlements")
-      .select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)")
+      .select("*,payment_settlement_items!payment_settlement_items_settlement_id_fkey(id,payment_record_id,pos_sale_id,amount_idr)")
       .order("settlement_date",{ascending:false}).limit(300);
     if(requestedTenantId)q=q.eq("tenant_id",requestedTenantId);
     else if(!isOwner)q=q.in("tenant_id",financeTenantIds);
