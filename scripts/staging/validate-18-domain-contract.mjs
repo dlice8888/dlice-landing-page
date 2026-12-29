@@ -120,5 +120,19 @@ for (const jobId of contract.workflow_job_inventory) {
 const mappedJobs = new Set(contract.domains.flatMap(domain => domain.required_layers.flatMap(layer => layer.job_ids)));
 assert.deepEqual(contract.unmapped_workflow_jobs, [], "every inventoried workflow job must map to at least one domain/layer");
 assert.deepEqual(contract.workflow_job_inventory.filter(jobId => !mappedJobs.has(jobId)), [], "workflow jobs may not be orphaned from the dashboard");
+const gapRegisterPath = "docs/acceptance/18-domain-gap-register.md";
+assert.ok(existsSync(gapRegisterPath), "the 19-cell domain gap register must exist");
+const gapRegister = readFileSync(gapRegisterPath, "utf8");
+const unmappedCells = contract.domains.flatMap(domain => domain.required_layers
+  .filter(layer => layer.job_ids.length === 0)
+  .map(layer => domain.id + ":" + layer.id));
+const registerRows = [...gapRegister.matchAll(/^\| (D\d{2}) [^|]+ \| `([^\x60]+)` \| (P[0-2]) \| ([^|]+) \| ([^|]+) \| `(NOT_BUILT|IN_PROGRESS|PASS|BLOCKED)` \|$/gm)];
+const registeredCells = registerRows.map(match => match[1] + ":" + match[2]);
+assert.equal(registerRows.length, unmappedCells.length, "every unmapped domain-layer cell must have exactly one gap-register row");
+assert.equal(new Set(registeredCells).size, registeredCells.length, "gap-register domain-layer rows must be unique");
+assert.deepEqual([...registeredCells].sort(), [...unmappedCells].sort(), "gap register must match the contract's unmapped cells exactly");
+assert.ok(registerRows.every(match => match[4].trim().length > 0 && match[5].trim().length > 0), "each gap must have an accountable role and acceptance evidence");
+assert.ok(registerRows.every(match => match[6] === "NOT_BUILT"), "unimplemented gaps cannot be marked PASS or silently closed");
+assert.match(gapRegister, /Failure, skipped, blocked, and missing-artifact outcomes remain non-PASS/);
 const mappedLayers = contract.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
 console.log(`PASS 18-domain acceptance contract: 18 domains × 8 layers; ${contract.workflow_job_inventory.length}/40 workflow jobs mapped; ${mappedLayers}/144 layers have direct job evidence; initial statuses NOT_RUN.`);
