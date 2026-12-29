@@ -903,5 +903,6 @@ test("hosted migration dry-run evidence is bound to ordered SHA-256 and Git blob
   assert.match(workflow, /git rev-parse "HEAD:\$file"/);
   assert.match(workflow, /staging-migration-provenance\.tsv\.sha256/);
   assert.match(workflow, /Dry-run migration order differs from the canonical five-version sequence/);
-  assert.match(workflow, /20261129170000[\\s\\S]*20261223160000[\\s\\S]*20261224120000[\\s\\S]*20261227162100[\\s\\S]*20261228120000/);
+  const orderedVersions = ["20261129170000", "20261223160000", "20261224120000", "20261227162100", "20261228120000"].map(version => workflow.indexOf(version));
+  assert.ok(orderedVersions.every((position, index) => position >= 0 && (index === 0 || position > orderedVersions[index - 1])));
 });
