@@ -146,7 +146,7 @@ Seluruh **263/263 file sudah dihubungkan ke `quality-contracts`**: 255 kontrak N
 runtime fault-injection, satu kontrak Staging provisioning, serta enam unit test Deno.
 Tiga test yang sebelumnya tidak terhubung kini dijalankan eksplisit oleh quality suite:
 supplier settlement proof validation, trusted Staging OIDC claims, dan QA Finance
-Controller provisioning contract. Pemetaan file test ditampilkan pada JSON dashboard
+Controller provisioning contract. Pemetaan file test saat ini menjangkau 103 dari 144 sel domain/lapisan; sel yang tidak memiliki file test tetap terlihat sebagai gap dan tidak dapat lulus hanya dari test suite global. Pemetaan file test ditampilkan pada JSON dashboard
 bersama source URL, domain, lapisan, dan job eksekusi. Lulusnya global quality suite
 hanya memberi status test-file PASS; sel domain/lapisan tetap PARTIAL jika belum ada
 bukti proses/runtime khusus domain.
