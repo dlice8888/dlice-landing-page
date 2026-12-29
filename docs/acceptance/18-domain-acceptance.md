@@ -140,6 +140,17 @@ Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKI
 
 Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini pada baseline dashboard terakhir: **99 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **45 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
 
+Kontrak juga menginventarisasi **263 file test** yang ditemukan di `tests/` dan
+`supabase/functions/`, memetakannya ke domain/lapisan, serta mencatat job eksekusi.
+Pada snapshot ini, **260 file sudah terhubung ke `quality-contracts`**; tiga file
+tetap ditandai `NOT_WIRED` dan tidak boleh memberi status PASS:
+`supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts`,
+`supabase/functions/staging-tenant-session/claims_test.ts`, dan
+`tests/staging/provision-qa-finance-controller.contract.test.mjs`. Pemetaan file test
+ditampilkan pada JSON dashboard bersama source URL, domain, lapisan, dan job eksekusi.
+Lulusnya global quality suite hanya memberi status test-file PASS; sel domain/lapisan
+tetap PARTIAL jika belum ada bukti proses/runtime khusus domain.
+
 Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Browser smoke kini memeriksa Cashier/POS, Kitchen/KDS, Inventory/Warehouse, dan Procurement/Purchasing pada desktop dan mobile dengan check ID serta screenshot terpisah. Bukti tersebut hanya berlaku untuk workspace yang benar-benar diuji; tidak menggeneralisasi kelulusan UI/UX seluruh 18 domain.
 
 ## Status implementasi saat kontrak dibuat
