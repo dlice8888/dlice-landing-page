@@ -487,8 +487,8 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
   assert.equal(report.workflow_job_count, 40);
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
-  assert.equal(report.coverage.domain_layers_mapped, 89);
-  assert.equal(report.coverage.domain_layers_unmapped, 55);
+  assert.equal(report.coverage.domain_layers_mapped, 93);
+  assert.equal(report.coverage.domain_layers_unmapped, 51);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
   assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
@@ -561,7 +561,7 @@ test("browser screenshots never certify UI or UX layers without dedicated valida
     { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10" },
   ];
   const report = buildAcceptanceSummary({ GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" }, jobs, [{ id: 99, name: "staging-browser-smoke-results-42" }]);
-  for (const domainId of ["D15", "D18"]) {
+  for (const domainId of ["D01", "D02", "D15", "D18"]) {
     const domain = report.domains.find(item => item.id === domainId);
     assert.equal(domain.layers.ui.status, "NOT_RUN");
     assert.equal(domain.layers.ux.status, "NOT_RUN");
@@ -577,13 +577,13 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
   const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
   const report = buildAcceptanceSummary(base, [job], artifact);
-  for (const id of ["D15", "D18"]) {
+  for (const id of ["D01", "D02", "D15", "D18"]) {
     const domain = report.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "PASS");
     assert.equal(domain.layers.ux.status, "PASS");
   }
   const screenshotOnly = buildAcceptanceSummary(base, [{ ...job, steps: [{ name: "Upload browser result log", conclusion: "success" }] }], artifact);
-  for (const id of ["D15", "D18"]) {
+  for (const id of ["D01", "D02", "D15", "D18"]) {
     const domain = screenshotOnly.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "NOT_RUN");
     assert.equal(domain.layers.ux.status, "NOT_RUN");
@@ -614,7 +614,7 @@ test("responsive UI/UX assertion failures remain FAIL and are not hidden as scre
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
   const failedJob = { id: 10, name: "Staging browser smoke", conclusion: "failure", status: "completed", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "failure" }] };
   const report = buildAcceptanceSummary(base, [failedJob], [{ id: 99, name: "staging-browser-smoke-results-42" }]);
-  for (const id of ["D15", "D18"]) {
+  for (const id of ["D01", "D02", "D15", "D18"]) {
     const domain = report.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "FAIL");
     assert.equal(domain.layers.ux.status, "FAIL");
