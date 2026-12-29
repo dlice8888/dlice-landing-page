@@ -766,6 +766,23 @@ test("browser screenshots never certify UI or UX layers without dedicated valida
 });
 
 
+test("generic ERP shell checks never certify unmapped business-domain UI or UX", () => {
+  const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
+  const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
+  const artifact = [{ id: 99, name: "staging-browser-smoke-results-42" }];
+  const uiReport = { checks: [
+    { label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" },
+    { label: "BROWSER-MOBILE-ERP-LOAD", status: "PASS" },
+    { label: "BROWSER-MOBILE-HOMEPAGE", status: "PASS" },
+  ] };
+  const report = buildAcceptanceSummary(base, [job], artifact, uiReport);
+  for (const id of ["D03", "D08", "D09", "D11", "D13", "D14"]) {
+    const domain = report.domains.find(item => item.id === id);
+    assert.equal(domain.layers.ui.status, "NOT_RUN", id + " UI needs a domain-specific check ID");
+    assert.equal(domain.layers.ux.status, "NOT_RUN", id + " UX needs a domain-specific check ID");
+  }
+});
+
 test("desktop/mobile UI/UX layer PASS requires the named responsive assertion step, not screenshots alone", () => {
   const artifact = [{ id: 100, name: "staging-browser-smoke-results-42" }];
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
