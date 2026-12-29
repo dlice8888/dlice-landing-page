@@ -134,7 +134,7 @@ export function parseUiValidationReport(content) {
 function parseJsonlRows(content) {
   return String(content ?? "").split(/\r?\n/).filter(line => line.trim()).map((line,index) => {
     try { return JSON.parse(line); }
-    catch (error) { throw new Error(\`Invalid JSONL evidence at line \${index + 1}: \${error.message}\`); }
+    catch (error) { throw new Error("Invalid JSONL evidence at line " + (index + 1) + ": " + error.message); }
   });
 }
 const probeStatus = row => {
@@ -146,7 +146,7 @@ const probeStatus = row => {
 };
 export function parseTenantIsolationEvidence(content) {
   const rows = parseJsonlRows(content);
-  const required = Array.from({length:15},(_,index)=>\`P\${String(index+1).padStart(2,"0")}\`);
+  const required = Array.from({length:15},(_,index)=>"P"+String(index+1).padStart(2,"0"));
   const probes = rows.filter(row => /^P[0-9]{2}$/.test(String(row.probeId || "")));
   const byId = new Map(probes.map(row => [row.probeId,row]));
   const missing = required.filter(id => !byId.has(id));
@@ -306,10 +306,12 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     name==="branch_concurrency_preflight" && result==="success" && env.BRANCH_CONCURRENCY_EXECUTED!=="true" ? "BLOCKED" :
     result==="success" ? "PASS" : result==="failure" ? "FAIL" : "BLOCKED"
   ]));
+  if (tenantIsolationEvidence) gates.tenant_isolation_p01_p15 = tenantIsolationEvidence.status;
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] !== "BLOCKED") continue;
     blockedReasons[name] =
+      name === "tenant_isolation_p01_p15" && tenantIsolationEvidence && tenantIsolationEvidence.status === "BLOCKED" ? "tenant_isolation_subsuite_incomplete_or_unexecuted" :
       name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
       name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
       name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true" ? "backup_restore_step_not_executed" :
