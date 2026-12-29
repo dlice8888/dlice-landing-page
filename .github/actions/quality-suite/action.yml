@@ -58,6 +58,9 @@ runs:
     - name: Run tenant permission unit tests
       shell: bash
       run: deno test supabase/functions/dlice-orders/tenant-permissions_test.ts
+    - name: Run trusted Staging OIDC claims unit tests
+      shell: bash
+      run: deno test supabase/functions/staging-tenant-session/claims_test.ts
     - name: Verify global tenant release cannot bypass per-action scope certification
       shell: bash
       run: node --test tests/contracts/tenant-release-gate-contract.test.mjs
@@ -301,6 +304,12 @@ runs:
     - name: Run supplier invoice proof validation unit tests
       shell: bash
       run: deno test supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts
+    - name: Run supplier settlement proof validation unit tests
+      shell: bash
+      run: deno test supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts
+    - name: Verify QA Finance Controller provisioning workflow contract
+      shell: bash
+      run: node --test tests/staging/provision-qa-finance-controller.contract.test.mjs
     - name: Validate migration and documentation coverage
       shell: bash
       env:
