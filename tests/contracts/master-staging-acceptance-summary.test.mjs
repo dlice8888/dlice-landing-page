@@ -526,7 +526,11 @@ test("browser security probe failure does not downgrade independently passing UI
     { label: "BROWSER-MOBILE-ERP-LOAD", status: "PASS" },
     { label: "BROWSER-MOBILE-KITCHEN-WORKSPACE", status: "PASS" },
     { label: "BROWSER-MOBILE-INVENTORY-WORKSPACE", status: "PASS" },
+    { label: "BROWSER-DESKTOP-CASHIER-WORKSPACE", status: "PASS" },
+    { label: "BROWSER-DESKTOP-KITCHEN-WORKSPACE", status: "PASS" },
+    { label: "BROWSER-DESKTOP-INVENTORY-WORKSPACE", status: "PASS" },
     { label: "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE", status: "PASS" },
+    { label: "BROWSER-MOBILE-PROCUREMENT-WORKSPACE", status: "PASS" },
     { label: "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", status: "FAIL" },
     { label: "BROWSER-MOBILE-HOMEPAGE", status: "PASS" },
   ] };
