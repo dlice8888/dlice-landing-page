@@ -988,6 +988,10 @@ jobs:
             changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
           elif [[ "$EVENT_NAME" == "push" ]]; then
             changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            # An explicit acceptance dispatch is a request to run the complete
+            # consolidated contract suite, not a path-filtered subset.
+            changed="$(git ls-files)"
           fi
           has_path() { grep -Eq "$1" <<<"$changed"; }
           migration_replay_paths='^(supabase/migrations/.*|supabase/config\.toml|supabase/tests/.*|tests/fixtures/canonical-tenant-replay\.sql|tests/runtime/dlice-orders-procurement-tenant-isolation\.mjs|tests/runtime/dlice-orders-procurement-invoice-lifecycle\.mjs|scripts/qa/pos-cash-concurrency\.sh|scripts/qa/pr36-staging-pos-cash-transaction-lifecycle\.sh|\.github/workflows/disposable-migration-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
