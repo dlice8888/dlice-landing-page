@@ -254,7 +254,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     const firstFailed = firstFailedLayer?.[1].evidence.find(x => x.status === "FAIL");
     const firstIssueLayer = Object.entries(layers).find(([,layer]) => layer.status !== "PASS");
     const firstIssueEvidence = firstIssueLayer?.[1].evidence.find(item => item.status !== "PASS");
-    return {id,name,status,layers,first_error:null,first_issue:null,first_issue_layer:firstIssueLayer?.[0] || null,first_issue_status:firstIssueLayer?.[1].status || null,first_issue_job:firstIssueEvidence?.job || null,first_issue_url:firstIssueEvidence?.url || null,first_failure_layer:firstFailedLayer?.[0] || null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
+    return {id,name,status,layers,first_error:null,first_issue:firstIssueLayer?.[1].first_issue || null,first_issue_layer:firstIssueLayer?.[0] || null,first_issue_status:firstIssueLayer?.[1].status || null,first_issue_job:firstIssueEvidence?.job || null,first_issue_url:firstIssueEvidence?.url || null,first_failure_layer:firstFailedLayer?.[0] || null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
   });
   const raw = Object.fromEntries(Object.entries(GATE_ENV).map(([k,v])=>[k,env[v]]));
   const gates = Object.fromEntries(Object.entries(raw).map(([name,result])=>[
