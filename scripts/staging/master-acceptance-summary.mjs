@@ -129,7 +129,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const status = captureOnly ? "NOT_RUN" : ids.length ? aggregate(statuses) : "NOT_RUN";
       const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
-      return [layer,{status,jobs:ids,evidence,artifacts:artifactsForLayer,...((layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => jobId === "browser-smoke") ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
+      return [layer,{status,jobs:ids,evidence,first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
@@ -165,7 +165,9 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const allPass = Object.values(gates).every(x=>x==="PASS") && domainRows.every(d=>d.status==="PASS");
   const mappedLayerCount = CONTRACT.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
   const browserArtifacts = artifactLinks.filter(a => /browser-smoke|screenshot/i.test(a.name));
-  const visualCapture = { status: browserArtifacts.length ? "CAPTURED_NOT_VISUALLY_VALIDATED" : "NOT_CAPTURED", artifacts: browserArtifacts, validation_note: "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
+  const browserJob = byName.get("browser-smoke");
+  const browserValidated = Boolean(browserJob?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success"));
+  const visualCapture = { status: !browserArtifacts.length ? "NOT_CAPTURED" : browserValidated ? "CAPTURED_AND_VALIDATED" : "CAPTURED_NOT_VISUALLY_VALIDATED", artifacts: browserArtifacts, validation_note: browserValidated ? "Desktop/mobile viewport, overflow, accessibility and interaction assertions passed; inspect the machine-readable UI/UX artifact for individual checks." : "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
   const learningGuideUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.CANDIDATE_SHA ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/blob/${env.CANDIDATE_SHA}/docs/acceptance/18-domain-acceptance.md` : null;
   return {
     schema_version:3, product:"D’Lice Business System Acceptance & Learning Dashboard",
@@ -186,14 +188,26 @@ async function main() {
   const report=buildAcceptanceSummary(env,jobs,artifacts);
   if (token) {
     for (const domain of report.domains) {
-      const failed=Object.values(domain.layers).flatMap(x=>x.evidence).find(x=>x.status==="FAIL");
-      if (failed) { const job=jobs.find(x=>x.id===failed.job_id); domain.first_error=await firstError(job,token,apiBase); }
+      for (const layer of Object.values(domain.layers)) {
+        const failed = layer.evidence.find(item => item.status === "FAIL");
+        if (failed) {
+          const job = jobs.find(item => item.id === failed.job_id);
+          layer.first_error = await firstError(job,token,apiBase);
+        }
+      }
+      domain.first_error = Object.values(domain.layers).map(layer => layer.first_error).find(Boolean) || null;
     }
   }
   await mkdir("artifacts",{recursive:true});
   await writeFile("artifacts/master-acceptance-summary.json",JSON.stringify(report,null,2)+"\n");
-  const rows=report.domains.map(d=>{ const links=Object.values(d.layers).flatMap(layer=>layer.artifacts).map(a=>`[${a.name}](${a.url})`); const error=clean(d.first_error||"—").replaceAll("|","\\|"); return `| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(l=>d.layers[l].status).join(" / ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${error} | ${links.join("<br>")||"—"} |`; }).join("\n");
-  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; screenshot files are retained, but capture alone does not certify UI/UX.\n\n| ID | Domain | Status | DB / Process / API / Integration / Security / UI / UX / Performance | First failing job | First error | Evidence artifacts |\n|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
+  const layerCell = layer => {
+    const jobLinks = layer.evidence.map(item => `[${item.job}](${item.url}) · ${item.status}`);
+    const artifactLinks = layer.artifacts.map(item => `[artifact: ${item.name}](${item.url})`);
+    const error = layer.first_error ? `error: ${clean(layer.first_error).replaceAll("|","\\|")}` : "";
+    return [`**${layer.status}**`, ...jobLinks, error, ...artifactLinks].filter(Boolean).join("<br>") || "NOT_RUN";
+  };
+  const rows=report.domains.map(d=>`| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(layer => layerCell(d.layers[layer])).join(" | ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${clean(d.first_error||"—").replaceAll("|","\\|")} |`).join("\n");
+  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; individual UI/UX assertions and screenshot artifacts are linked in the corresponding domain/layer cells.\n\n| ID | Domain | Status | DB / Process / API / Integration / Security / UI / UX / Performance | First failing job | First error | Evidence artifacts |\n|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY,md);
   console.log(JSON.stringify(report,null,2));
   if (report.status==="FAIL") process.exitCode=1;

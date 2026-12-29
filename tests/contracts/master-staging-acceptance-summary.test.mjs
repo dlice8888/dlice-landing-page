@@ -582,3 +582,22 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
     assert.equal(domain.layers.ux.status, "NOT_RUN");
   }
 });
+
+
+test("dashboard reports per-layer first errors and links evidence inside each of eight layer cells", async () => {
+  const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
+  assert.match(source, /first_error:null,artifacts:artifactsForLayer/);
+  assert.match(source, /layer\.first_error = await firstError/);
+  assert.match(source, /const layerCell = layer =>/);
+  for (const heading of ["Database","Business Process","Backend/API","Integrations","Security","UI","UX","Performance"]) assert.ok(source.includes(heading));
+});
+
+test("visual capture becomes validated only when the dedicated desktop/mobile assertion step succeeds", () => {
+  const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
+  const artifact = [{ id: 99, name: "staging-browser-smoke-results-42" }];
+  const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
+  const report = buildAcceptanceSummary(base, [job], artifact);
+  assert.equal(report.visual_capture.status, "CAPTURED_AND_VALIDATED");
+  const captureOnly = buildAcceptanceSummary(base, [{ ...job, steps: [] }], artifact);
+  assert.equal(captureOnly.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
+});
