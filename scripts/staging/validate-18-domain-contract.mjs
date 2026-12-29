@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const contract = JSON.parse(readFileSync("docs/acceptance/18-domain-contract.json", "utf8"));
@@ -24,6 +24,24 @@ for (const domain of contract.domains) {
   }
   assert.equal(domain.status, "NOT_RUN", domain.id + " must not be pre-certified");
 }
+assert.ok(Array.isArray(contract.test_inventory), "test inventory must be explicit");
+assert.equal(contract.test_inventory.length, 263, "all discovered repository test files must be inventoried");
+assert.equal(new Set(contract.test_inventory.map(test => test.path)).size, contract.test_inventory.length, "test inventory paths must be unique");
+const knownDomainIds = new Set(expected);
+const knownLayerIds = new Set(layers);
+const knownJobIds = new Set(contract.workflow_job_inventory);
+for (const test of contract.test_inventory) {
+  assert.ok(test.path && typeof test.path === "string", "test path is required");
+  assert.ok(test.domain_ids?.length && test.domain_ids.every(id => knownDomainIds.has(id)), test.path + " must map to valid domains");
+  assert.ok(test.layer_ids?.length && test.layer_ids.every(id => knownLayerIds.has(id)), test.path + " must map to valid layers");
+  assert.ok(Array.isArray(test.execution_job_ids), test.path + " execution job mapping must be explicit");
+  assert.ok(test.execution_job_ids.every(id => knownJobIds.has(id)), test.path + " references an unknown execution job");
+  assert.equal(test.execution_state, test.execution_job_ids.length ? "WIRED" : "NOT_WIRED", test.path + " execution state must match its job mapping");
+  assert.ok(existsSync(test.path), test.path + " must exist in the candidate repository");
+}
+const wiredTests = contract.test_inventory.filter(test => test.execution_state === "WIRED");
+assert.ok(wiredTests.every(test => test.execution_job_ids.includes("quality-contracts") || test.execution_job_ids.some(id => id !== "quality-contracts")), "wired test inventory must have an execution job");
+assert.equal(contract.test_inventory.filter(test => test.execution_state === "NOT_WIRED").length, 3, "unwired discovered tests must remain visible as gaps");
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
