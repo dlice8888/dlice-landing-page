@@ -637,7 +637,7 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
   const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
   const report = buildAcceptanceSummary(base, [job], artifact);
-  for (const id of ["D01", "D02", "D15", "D18"]) {
+  for (const id of ["D01", "D02", "D04", "D06", "D07", "D15", "D18"]) {
     const domain = report.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "PASS");
     assert.equal(domain.layers.ux.status, "PASS");
@@ -663,7 +663,15 @@ test("visual capture becomes validated only when the dedicated desktop/mobile as
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
   const artifact = [{ id: 99, name: "staging-browser-smoke-results-42" }];
   const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
-  const report = buildAcceptanceSummary(base, [job], artifact);
+  const uiReport = { checks: [
+    "BROWSER-DESKTOP-ERP-LOAD",
+    "BROWSER-MOBILE-ERP-LOAD",
+    "BROWSER-MOBILE-KITCHEN-WORKSPACE",
+    "BROWSER-MOBILE-INVENTORY-WORKSPACE",
+    "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
+    "BROWSER-MOBILE-HOMEPAGE",
+  ].map(label => ({ label, status: "PASS" })) };
+  const report = buildAcceptanceSummary(base, [job], artifact, uiReport);
   assert.equal(report.visual_capture.status, "CAPTURED_AND_VALIDATED");
   const captureOnly = buildAcceptanceSummary(base, [{ ...job, steps: [] }], artifact);
   assert.equal(captureOnly.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
