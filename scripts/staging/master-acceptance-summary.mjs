@@ -160,18 +160,31 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         const job = byName.get(jobId);
         return jobId === "browser-smoke" && !job?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success");
       });
-      const rawStatus = ids.length ? aggregate(statuses) : "NOT_RUN";
+      const baseStatuses = hasMappedCheckEvidence
+        ? ids.filter(jobId => jobId !== "browser-smoke").map(jobId => statusOf(byName.get(jobId)))
+        : statuses;
+      const rawStatus = ids.length
+        ? hasMappedCheckEvidence && baseStatuses.length === 0 ? "PASS" : aggregate(baseStatuses)
+        : "NOT_RUN";
       const uiStatus = hasUiEvidence
         ? uiChecks.some(check => check.status === "FAIL") ? "FAIL"
           : uiChecks.some(check => check.status === "BLOCKED") ? "BLOCKED"
           : uiChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
         : null;
-      const status = mappedCheckStatus || uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
-      const evidence = linked.map(job => ({
-        job:job.name,status:mappedCheckStatus || uiStatus || statusOf(job),workflow_job_status:statusOf(job),
-        checks:hasMappedCheckEvidence ? mappedChecks.map(check => ({label:check.label,status:check.status})) : undefined,
-        job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)
-      }));
+      const checkStatus = mappedCheckStatus || uiStatus;
+      const status = hasMappedCheckEvidence
+        ? checkStatus === "PASS" ? rawStatus : checkStatus
+        : uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
+      const evidence = ids.map(jobId => {
+        const job = byName.get(jobId);
+        if (!job) return null;
+        const subcheckStatus = hasMappedCheckEvidence && jobId === "browser-smoke" ? mappedCheckStatus : null;
+        return {
+          job:job.name,status:subcheckStatus || uiStatus || statusOf(job),workflow_job_status:statusOf(job),
+          checks:hasMappedCheckEvidence ? mappedChecks.map(check => ({label:check.label,status:check.status})) : undefined,
+          job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)
+        };
+      }).filter(Boolean);
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
       return [layer,{status,jobs:ids,evidence,first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
