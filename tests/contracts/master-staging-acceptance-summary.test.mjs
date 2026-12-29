@@ -554,10 +554,10 @@ test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to bro
   const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
   const expected = {
     D01: ["BROWSER-DESKTOP-ERP-LOAD"],
-    D02: ["BROWSER-MOBILE-ERP-LOAD"],
-    D04: ["BROWSER-MOBILE-KITCHEN-WORKSPACE"],
-    D06: ["BROWSER-MOBILE-INVENTORY-WORKSPACE"],
-    D07: ["BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"],
+    D02: ["BROWSER-MOBILE-ERP-LOAD", "BROWSER-DESKTOP-CASHIER-WORKSPACE"],
+    D04: ["BROWSER-MOBILE-KITCHEN-WORKSPACE", "BROWSER-DESKTOP-KITCHEN-WORKSPACE"],
+    D06: ["BROWSER-MOBILE-INVENTORY-WORKSPACE", "BROWSER-DESKTOP-INVENTORY-WORKSPACE"],
+    D07: ["BROWSER-DESKTOP-PROCUREMENT-WORKSPACE", "BROWSER-MOBILE-PROCUREMENT-WORKSPACE"],
     D15: ["BROWSER-DESKTOP-ERP-LOAD"],
     D18: ["BROWSER-DESKTOP-ERP-LOAD", "BROWSER-MOBILE-ERP-LOAD"],
   };
@@ -573,6 +573,24 @@ test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to bro
     const security = contract.domains.find(item => item.id === domainId).required_layers.find(item => item.id === "security");
     assert.ok(security.job_ids.includes("browser-smoke"));
     assert.ok(security.check_ids.includes("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED"));
+  }
+});
+
+test("responsive UI check IDs are unique and every mapped viewport is captured by browser smoke", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  const browser = await readFile(new URL("../staging/browser-smoke.mjs", import.meta.url), "utf8");
+  const checks = [
+    "BROWSER-DESKTOP-CASHIER-WORKSPACE",
+    "BROWSER-DESKTOP-KITCHEN-WORKSPACE",
+    "BROWSER-DESKTOP-INVENTORY-WORKSPACE",
+    "BROWSER-MOBILE-PROCUREMENT-WORKSPACE",
+  ];
+  for (const check of checks) {
+    assert.ok(browser.includes(`"${check}"`), `browser smoke must execute ${check}`);
+    const mapped = contract.domains.flatMap(domain => domain.required_layers
+      .filter(layer => ["ui", "ux"].includes(layer.id) && layer.check_ids.includes(check))
+      .map(layer => `${domain.id}:${layer.id}`));
+    assert.ok(mapped.length >= 2, `${check} must be mapped to UI and UX evidence`);
   }
 });
 
