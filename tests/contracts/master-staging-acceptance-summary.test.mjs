@@ -473,6 +473,32 @@ test("first error extraction ignores Git checkout branch names and prefers real 
   assert.equal(extractFirstErrorLine(log), "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute");
 });
 
+test("a passing security subcheck cannot waive other skipped tenant-security evidence", () => {
+  const browserJob = {
+    id: 12345, name: "Staging browser smoke", status: "completed", conclusion: "success",
+    steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }],
+  };
+  const needs = {
+    "browser-smoke": { result: "success" },
+    "tenant-isolation": { result: "skipped" },
+    "rest-deny": { result: "success" },
+    "provision-reseller-permission-fixture": { result: "success" },
+  };
+  const checks = [
+    "BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD",
+    "BROWSER-MOBILE-KITCHEN-WORKSPACE","BROWSER-MOBILE-INVENTORY-WORKSPACE",
+    "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-HOMEPAGE",
+    "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED",
+  ].map(label => ({ label, status: "PASS" }));
+  const report = buildAcceptanceSummary(
+    { ...passing, JOB_RESULTS: JSON.stringify(needs) },
+    [browserJob],
+    [{ id: 987, name: "staging-browser-smoke-results-42" }],
+    { checks },
+  );
+  assert.equal(report.domains.find(item => item.id === "D16").layers.security.status, "PARTIAL");
+});
+
 test("first error extraction ignores package-script placeholder text and captures browser assertion failures", () => {
   const log = [
     '2026-12-29T11:30:32Z "test": "echo "Error: no test specified" && exit 1"',
