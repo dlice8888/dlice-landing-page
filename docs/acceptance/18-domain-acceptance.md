@@ -93,6 +93,30 @@ flowchart LR
   I --> J[AP / Finance Reconciliation]
 ```
 
+## UI/UX evidence contract
+
+The `browser-smoke` job publishes desktop/mobile screenshots and a machine-readable
+`ui-ux-validation.json`. The contract maps individual check IDs to the domain/layer
+cells that they actually validate; a failure in the separate public tenant-routing
+security probe must not downgrade independently passing UI/UX evidence.
+
+| Domain | UI/UX check IDs | Screenshot evidence |
+|---|---|---|
+| D01 Executive Command Center | `BROWSER-DESKTOP-ERP-LOAD`; `BROWSER-MOBILE-HOMEPAGE` | Owner desktop; Landing mobile |
+| D02 POS & Checkout | `BROWSER-MOBILE-ERP-LOAD` | Cashier mobile |
+| D04 Kitchen & Production | `BROWSER-MOBILE-KITCHEN-WORKSPACE` | Kitchen Lead mobile |
+| D06 Inventory & Warehouse | `BROWSER-MOBILE-INVENTORY-WORKSPACE` | Inventory Controller mobile |
+| D07 Procurement & Supplier | `BROWSER-DESKTOP-PROCUREMENT-WORKSPACE` | Procurement Officer desktop |
+| D15 Admin & Access Control | `BROWSER-DESKTOP-ERP-LOAD`; `BROWSER-MOBILE-ERP-LOAD` | Owner desktop; Cashier mobile |
+| D18 Quality / Compliance / Security | Desktop/mobile shell and homepage checks | Desktop/mobile baseline |
+
+Each mapped cell keeps the workflow job link and its subcheck status. The aggregate
+browser job conclusion remains separately visible for traceability. Screenshot capture
+alone is not acceptance: viewport overflow, semantic headings, accessible role selector,
+touch target, role switching, workspace rendering, deployment protection and runtime
+diagnostics must be evaluated by assertions. The public tenant-routing 423 probe is
+reported under security/API acceptance, not UI/UX.
+
 ## Bentuk laporan yang harus dihasilkan workflow
 
 Satu baris per domain, delapan subhasil per domain, dengan kolom minimum:
