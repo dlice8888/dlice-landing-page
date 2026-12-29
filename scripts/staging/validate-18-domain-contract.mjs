@@ -15,6 +15,13 @@ for (const domain of contract.domains) {
   assert.deepEqual(domain.required_layers.map((x) => x.id), layers, domain.id + " layer matrix is incomplete");
   assert.ok(domain.required_layers.every((x) => x.required && x.evidence_required), domain.id + " cannot silently waive evidence");
   assert.ok(domain.required_layers.every((x) => Array.isArray(x.job_ids) && x.job_ids.every((id) => typeof id === "string" && id.length > 0)), domain.id + " job mapping must be explicit, even when empty");
+  for (const layer of domain.required_layers) {
+    assert.ok(Array.isArray(layer.check_ids || []) && (layer.check_ids || []).every(id => typeof id === "string" && id.length > 0), domain.id + " " + layer.id + " check IDs must be explicit strings");
+    if (layer.check_ids?.length) {
+      assert.ok(["ui","ux"].includes(layer.id), domain.id + " check IDs are reserved for UI/UX subchecks");
+      assert.ok(layer.job_ids.includes("browser-smoke"), domain.id + " UI/UX check IDs must map to the browser-smoke job");
+    }
+  }
   assert.equal(domain.status, "NOT_RUN", domain.id + " must not be pre-certified");
 }
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
