@@ -1346,12 +1346,12 @@ jobs:
       contents: read
     concurrency:
       group: staging-p0-smoke-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
       - name: Checkout Staging test branch
         uses: actions/checkout@v4
         with:
-          ref: staging
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
