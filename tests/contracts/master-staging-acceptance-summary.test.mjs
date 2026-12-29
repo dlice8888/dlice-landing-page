@@ -665,6 +665,18 @@ test("acceptance contract vocabulary includes every status emitted by the dashbo
   }
 });
 
+test("dashboard attributes the first skipped or unrun layer as an issue without fabricating an error", () => {
+  const report = buildAcceptanceSummary(
+    { GITHUB_RUN_ID: "77", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
+    [{ id: 77, name: "Staging browser smoke", conclusion: "skipped", status: "completed", html_url: "https://github.com/example/job/77" }],
+  );
+  const owner = report.domains.find(domain => domain.id === "D01");
+  assert.equal(owner.layers.ui.status, "NOT_RUN");
+  assert.equal(owner.layers.ui.first_error, null);
+  assert.ok(owner.layers.ui.first_issue);
+  assert.ok(owner.first_issue);
+});
+
 test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
   const report = buildAcceptanceSummary({ CANDIDATE_SHA: "dashboard-sha", GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" });
   assert.equal(report.domain_count, 18);
