@@ -1439,5 +1439,3872 @@
     "stock-transfer-tenant-boundary",
     "disposable-migration-replay"
   ],
-  "unmapped_workflow_jobs": []
+  "unmapped_workflow_jobs": [],
+  "test_inventory": [
+    {
+      "path": "supabase/functions/dlice-orders/password-security_test.ts",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "supabase/functions/dlice-orders/tenant-permissions_test.ts",
+      "domain_ids": [
+        "D15",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "supabase/functions/pos-midtrans-payment/index_test.ts",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [],
+      "execution_state": "NOT_WIRED"
+    },
+    {
+      "path": "supabase/functions/staging-tenant-session/claims_test.ts",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [],
+      "execution_state": "NOT_WIRED"
+    },
+    {
+      "path": "tests/contracts/admin-access-review-recovery-support-workflows.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/admin-permission-audit-contract.test.mjs",
+      "domain_ids": [
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/atomic-customer-payment-proof-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
+      "domain_ids": [
+        "D14"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/bi-forecast-report-alert-workflows.test.mjs",
+      "domain_ids": [
+        "D14",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/blocked-acceptance-remediation-workflows.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-checklist-audit-contract.test.mjs",
+      "domain_ids": [
+        "D08",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-manager-finance-permission-contract.test.mjs",
+      "domain_ids": [
+        "D08",
+        "D11",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-operations-costing-integration.test.mjs",
+      "domain_ids": [
+        "D08",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-operations-rpc-signature-contract.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-operations-supabase-repository.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-operations-workflows.test.mjs",
+      "domain_ids": [
+        "D08",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-product-availability.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/branch-task-notification-edge-contract.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/business-order-number.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/cashier-access-security-definer-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/command-center-contract.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-customer-ltv-projection.test.mjs",
+      "domain_ids": [
+        "D10"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-customer-segmentation.test.mjs",
+      "domain_ids": [
+        "D10"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-loyalty-cross-domain-acceptance.test.mjs",
+      "domain_ids": [
+        "D10",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-loyalty-domain.test.mjs",
+      "domain_ids": [
+        "D10"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-loyalty-expiry-sql-contract.test.mjs",
+      "domain_ids": [
+        "D10"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-loyalty-expiry-ui-contract.test.mjs",
+      "domain_ids": [
+        "D10"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-pos-refund-settlement-finance-integration.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D10",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/crm-referral-support-ltv-workflows.test.mjs",
+      "domain_ids": [
+        "D10",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/cross-module-negative-acceptance-contract.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/customer-price-policy-edge-contract.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/customer-price-policy-migration.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/default-function-acl-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/delivery-atomic-adapter-worker.test.mjs",
+      "domain_ids": [
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/delivery-fulfillment-reconciliation.test.mjs",
+      "domain_ids": [
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/delivery-proof-private-access-contract.test.mjs",
+      "domain_ids": [
+        "D09",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/delivery-proof-storage-bucket-contract.test.mjs",
+      "domain_ids": [
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/delivery-sql-contract.test.mjs",
+      "domain_ids": [
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/disposable-replay-domain-verticals.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/domain-migration-function-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/domain18-cross-module-acceptance-contract.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/eight-domain-official-migrations-contract.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/eight-domain-sql-delimiter-contract.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/eight-domain-transactional-workflows.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/eight-domain-workflow-kernel.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/erp-business-language.contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/erp-permission-matrix-contract.test.mjs",
+      "domain_ids": [
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/erp-position-preview-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/erp-workspace-preview.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-approval-center.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-command-center-reconciled-read-model.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-sales-approval-sql-draft.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-sales-monitor.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-sql-migrations.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/executive-stock-waste-anomaly-alerts.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/feature-matrix-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/finance-budget-consolidation-workflows.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/finance-membership-provisioning-contract.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/finance-pos-journal-tenant-attribution.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/finished-goods-inventory-v2-bridge.test.mjs",
+      "domain_ids": [
+        "D04",
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/fnb-cross-domain-rules.test.mjs",
+      "domain_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/fnb-domain-acceptance-rules.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/franchise-expansion-contract.test.mjs",
+      "domain_ids": [
+        "D13"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/franchise-expansion-release-gate.test.mjs",
+      "domain_ids": [
+        "D13",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/franchise-opening-gates-contract.test.mjs",
+      "domain_ids": [
+        "D13"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/historical-cash-backfill-approval-gate-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-employee-lifecycle-sql-contract.test.mjs",
+      "domain_ids": [
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-employee-lifecycle-ui-contract.test.mjs",
+      "domain_ids": [
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-employee-onboarding.test.mjs",
+      "domain_ids": [
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-job-position-head-office-onboarding-contract.test.mjs",
+      "domain_ids": [
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-payroll-finance-reconciliation.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-payroll-payment-workflows.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D12",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/hr-recruitment-training-performance-workflows.test.mjs",
+      "domain_ids": [
+        "D12",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux",
+        "performance"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/integration-config-redaction-contract.test.mjs",
+      "domain_ids": [
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/integration-config-redaction-ui-contract.test.mjs",
+      "domain_ids": [
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/integration-connector-health-sync-workflows.test.mjs",
+      "domain_ids": [
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-adjustment-approval.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-balance-service.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-bin-transfer-lifecycle.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-cycle-count.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-lot-valuation-workflows.test.mjs",
+      "domain_ids": [
+        "D06",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-owner-mapping-edge.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-reorder-planner.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-replenishment-request.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-stock-buckets.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/inventory-uom-conversion.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kds-lifecycle.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kds-prep-sla.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kds-station-board.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kitchen-kds-offline-contract.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kitchen-production-domain-acceptance.test.mjs",
+      "domain_ids": [
+        "D04",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kitchen-routing-food-safety-allergens.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/kitchen-ticket-production-batch-link.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/leaked-password-guard-contract.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/login-operational-separation.test.mjs",
+      "domain_ids": [
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/master-staging-acceptance-summary.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/menu-recipe-owner-mapping-edge.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/menu-stock-availability.test.mjs",
+      "domain_ids": [
+        "D05",
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/midtrans-pos-db-adapter.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/midtrans-pos-webhook.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/midtrans-provider.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/midtrans-status-audit-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D15",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "integrations",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/midtrans-webhook-edge-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/migration-ledger-alias-parity-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/migration-source-recovery-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/no-legacy-staging-fixture-automation.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/online-order-idempotency-contract.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-availability-policy.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-branch-failover-contract.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-branch-router.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-cancellation-history.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-channel-eta-workflows.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D09",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-delivery-branch-failover.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D08",
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-edge-actions.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-management-sql-draft.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-notification-dispatcher.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-payment-fulfillment-state.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03",
+        "D09",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-queue-stable-keyset-cursor.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process",
+        "performance"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-state-transition-sql.contract.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-timeline.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-timezone-cutoff.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/order-unified-queue.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-branch-manager-provisioning-contract.test.mjs",
+      "domain_ids": [
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-catalog-publish-ui-contract.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-catalog-publishing-ui.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-command-center-contract.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-customer-pricing-ui.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-metadata-boolean-contract.test.mjs",
+      "domain_ids": [
+        "D09",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-product-pricing-authority.test.mjs",
+      "domain_ids": [
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-reseller-pricelist-import.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/owner-reseller-staging-workflows.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-finance-clearing-sql-contract.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-payment-batch-execution.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-payment-batch-reconciliation.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-payment-finance-clearing.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-payment-finance-supabase-adapter.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/payroll-payout-webhook-workflow.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D12",
+        "D17",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-account-type-rpc-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-cart.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-cash-drawer.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-cash-preallocated-tender-edge.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-checkout-edge-actions-contract.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-checkout-lifecycle-contract.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-checkout-workflow-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-hold-resume-receipt-ui.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-hq-manual-payment-migration.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-migration-provenance-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-order-type.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-owner-price-policy-snapshot.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-payment-methods.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-promotion-voucher-workflows.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-reconciliation-evidence-contract.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-refund-void-workflow.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-sale-fulfillment-transition.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-shift-cash-edge.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-shift-cash-migration.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D08",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-shift-cash-sql-draft.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D08"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-shift-workflow.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D08",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pos-split-tender-edge.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/pricing-policy-engine.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-po-approval-workflow.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-requisition-tenant-scope.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-settlement-byte-verify-contract.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-stock-reconciliation.test.mjs",
+      "domain_ids": [
+        "D06",
+        "D07"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-supplier-invoice-intake-contract.test.mjs",
+      "domain_ids": [
+        "D07"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-supplier-workflow-contract.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-supplier-workflows.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/procurement-tenant-isolation-contract.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/product-catalog-admin.test.mjs",
+      "domain_ids": [
+        "D05",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/product-catalog-publishing-edge.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/production-consumption-reconciliation.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/production-mode-router.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/production-prep-planner.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/public-owner-catalog-checkout.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/public-tenant-routing-gate-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/qa-evidence-completeness-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/quality-compliance-sql-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/quality-compliance-workflows.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/quality-release-accessibility-gates.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/quality-suite-env-permission.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security",
+        "ui",
+        "ux"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/recipe-bom-editor.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/recipe-bom-unit-economics.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/recipe-change-workflow.test.mjs",
+      "domain_ids": [
+        "D05",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/recipe-version-lifecycle.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/recipe-yield-costing.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/refund-request-atomic-migration.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/refund-unified-approval-edge.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-authenticated-order-e2e.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-cookies-order-acceptance.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-cutoff-pricing.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-delivery-pod-schema.contract.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D09"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-e6-stable-fixture-contract.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-h2-cutoff-migration.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-order-domain.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-order-edge-branch-access.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D08",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-payment-instructions.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-payment-lifecycle-edge-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-payment-lifecycle-schema.contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D03",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-permission-provisioning-contract.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-sales-order-migration.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-sales-order-tier-boundaries.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-sales-workflow-consolidation.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/reseller-workspace-visibility.test.mjs",
+      "domain_ids": [
+        "D03"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/saas-billing-metering-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-cashier-pos-e6-workflow-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-cors-origin-allowlist.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-hr-onboarding-e2e-contract.test.mjs",
+      "domain_ids": [
+        "D12",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-it-identity-provisioning-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-legacy-tenant-label-retirement-contract.test.mjs",
+      "domain_ids": [
+        "D16",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-migration-apply-gate-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-migration-provenance-restoration.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-migration-reconciliation-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-migration-source-history-reconcile.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+      "domain_ids": [
+        "D16",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-owner-auth-admin-script.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-p0-http-manual-gate-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-passwordless-e2e-contract.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-pos-cash-only-guard.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-scheduled-mutation-gate.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-secret-workflow-contract.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-service-only-rls-deny.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/staging-tenant-gate-deploy-acceptance-contract.test.mjs",
+      "domain_ids": [
+        "D16",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/stock-movement-ledger.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/stock-transfer-tenant-boundary.test.mjs",
+      "domain_ids": [
+        "D06",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/stock-workflow-rpc-acl-contract.test.mjs",
+      "domain_ids": [
+        "D06",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "database",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-executive-adapter.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-executive-approval-adapter.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-executive-sales-adapter.test.mjs",
+      "domain_ids": [
+        "D01"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-inventory-catalog-adapter.test.mjs",
+      "domain_ids": [
+        "D05",
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-kitchen-production-adapter.test.mjs",
+      "domain_ids": [
+        "D04"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-menu-recipe-adapter.test.mjs",
+      "domain_ids": [
+        "D05"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-order-workflow-adapter.test.mjs",
+      "domain_ids": [
+        "D03",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-pos-cart-adapter.test.mjs",
+      "domain_ids": [
+        "D02"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-procurement-settlement-adapter.test.mjs",
+      "domain_ids": [
+        "D07",
+        "D11"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/supabase-quality-compliance-adapter.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-account-type-hq-authority.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-account-type-resolver-boolean-claim-draft.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-account-type-resolver-forward-boolean-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-bootstrap-atomic-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-cashier-access.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D15",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-finance-access-owner-guard-contract.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D15",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-fixture-discovery.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-invite-atomic-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-recipe-bom-edge.test.mjs",
+      "domain_ids": [
+        "D05",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-refund-scope-contract.test.mjs",
+      "domain_ids": [
+        "D02",
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-release-gate-contract.test.mjs",
+      "domain_ids": [
+        "D16",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-service-role-scope-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/tenant-worker-profile-role-contract.test.mjs",
+      "domain_ids": [
+        "D16"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/warehouse-atomic-audit-contract.test.mjs",
+      "domain_ids": [
+        "D06",
+        "D15"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/warehouse-location-tree.test.mjs",
+      "domain_ids": [
+        "D06"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/workflow-consolidation-audit.test.mjs",
+      "domain_ids": [
+        "D15",
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/xendit-payout-reconciliation.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/xendit-payout-v3.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/contracts/xendit-payroll-batch-provider.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D12",
+        "D17"
+      ],
+      "layer_ids": [
+        "business_process",
+        "backend_api",
+        "integrations"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/runtime/commerce-fault-injection.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
+      "path": "tests/staging/provision-qa-finance-controller.contract.test.mjs",
+      "domain_ids": [
+        "D11",
+        "D12"
+      ],
+      "layer_ids": [
+        "business_process"
+      ],
+      "execution_job_ids": [],
+      "execution_state": "NOT_WIRED"
+    }
+  ]
 }
