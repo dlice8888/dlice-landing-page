@@ -512,6 +512,27 @@ test("browser security probe failure does not downgrade independently passing UI
   assert.equal(report.visual_capture.status, "CAPTURED_AND_VALIDATED");
 });
 
+test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to browser smoke", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  const expected = {
+    D01: ["BROWSER-DESKTOP-ERP-LOAD"],
+    D02: ["BROWSER-MOBILE-ERP-LOAD"],
+    D04: ["BROWSER-MOBILE-KITCHEN-WORKSPACE"],
+    D06: ["BROWSER-MOBILE-INVENTORY-WORKSPACE"],
+    D07: ["BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"],
+    D15: ["BROWSER-DESKTOP-ERP-LOAD"],
+    D18: ["BROWSER-DESKTOP-ERP-LOAD", "BROWSER-MOBILE-ERP-LOAD"],
+  };
+  for (const [domainId, checks] of Object.entries(expected)) {
+    const domain = contract.domains.find(item => item.id === domainId);
+    for (const layerId of ["ui", "ux"]) {
+      const layer = domain.required_layers.find(item => item.id === layerId);
+      assert.ok(layer.job_ids.includes("browser-smoke"), domainId + " " + layerId + " must retain the job evidence link");
+      assert.ok(checks.every(check => layer.check_ids.includes(check)), domainId + " " + layerId + " must map its actual UI checks");
+    }
+  }
+});
+
 test("acceptance contract vocabulary includes every status emitted by the dashboard", async () => {
   const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
   for (const status of ["PASS", "PARTIAL", "FAIL", "BLOCKED", "SKIPPED", "IN_PROGRESS", "NOT_RUN"]) {
