@@ -100,7 +100,7 @@ export function parseUiValidationReport(content) {
   const source = Buffer.isBuffer(content) ? content.toString("utf8") : String(content ?? "");
   // Older browser artifacts ended with the two literal characters "\\n".
   // Accept them for historical evidence while the producer now emits a real newline.
-  return JSON.parse(source.replace(/\\\\n\\s*$/, "").trimEnd());
+  return JSON.parse(source.replace(/\\n\\s*$/, "").trimEnd());
 }
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null) {
   const aliases = {
