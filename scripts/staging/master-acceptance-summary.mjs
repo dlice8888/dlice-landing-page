@@ -147,7 +147,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const mappedTests = (CONTRACT.test_inventory || []).filter(test => test.domain_ids.includes(id) && test.layer_ids.includes(layer));
       const testEvidence = mappedTests.map(test => {
-        const execution = test.execution_job_ids.map(jobId => ({job_id:jobId,status:statusOf(byName.get(jobId)),job:byName.get(jobId)?.name || jobId,url:byName.get(jobId)?.html_url || runUrl}));
+        const execution = test.execution_job_ids.map(jobId => ({job_id:jobId,github_job_id:byName.get(jobId)?.id || null,status:statusOf(byName.get(jobId)),job:byName.get(jobId)?.name || jobId,url:byName.get(jobId)?.html_url || runUrl}));
         const executionStatus = !execution.length ? "NOT_RUN"
           : execution.some(item => item.status === "FAIL") ? "PARTIAL"
           : execution.some(item => item.status === "BLOCKED") ? "BLOCKED"
@@ -302,9 +302,15 @@ async function main() {
     for (const domain of report.domains) {
       for (const layer of Object.values(domain.layers)) {
         const failed = layer.evidence.find(item => item.status === "FAIL");
+        const failedTestExecution = layer.tests.flatMap(test => test.execution || []).find(item => item.status === "FAIL");
         if (failed) {
           const job = jobs.find(item => item.id === failed.job_id);
           layer.first_error = await firstError(job,token,apiBase);
+        } else if (failedTestExecution?.github_job_id) {
+          const job = jobs.find(item => item.id === failedTestExecution.github_job_id);
+          const detail = await firstError(job,token,apiBase);
+          layer.first_error = `Global quality-suite failure (file-level attribution not isolated): ${detail}`;
+          layer.first_error_scope = "global_quality_suite";
         }
       }
       domain.first_error = Object.values(domain.layers).map(layer => layer.first_error).find(Boolean) || null;
