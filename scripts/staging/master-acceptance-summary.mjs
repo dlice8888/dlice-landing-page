@@ -372,7 +372,13 @@ async function main() {
         }
       }
       domain.first_error = Object.values(domain.layers).map(layer => layer.first_error).find(Boolean) || null;
-      domain.first_issue = Object.values(domain.layers).map(layer => layer.first_issue).find(Boolean) || null;
+      const firstIssueLayer = Object.entries(domain.layers).find(([,layer]) => layer.status !== "PASS");
+      const firstIssueEvidence = firstIssueLayer?.[1].evidence.find(item => item.status !== "PASS");
+      domain.first_issue = firstIssueLayer?.[1].first_issue || null;
+      domain.first_issue_layer = firstIssueLayer?.[0] || null;
+      domain.first_issue_status = firstIssueLayer?.[1].status || null;
+      domain.first_issue_job = firstIssueEvidence?.job || null;
+      domain.first_issue_url = firstIssueEvidence?.url || null;
     }
   }
   await mkdir("artifacts",{recursive:true});
