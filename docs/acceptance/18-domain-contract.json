@@ -19,6 +19,7 @@
     "FAIL",
     "BLOCKED",
     "SKIPPED",
+    "IN_PROGRESS",
     "NOT_RUN"
   ],
   "pass_rule": "A domain is PASS only when every applicable required layer executed, produced evidence, and passed. SKIPPED/NOT_RUN/BLOCKED never count as PASS. A layer not applicable requires an explicit rationale and owner approval; it is not silently omitted.",
