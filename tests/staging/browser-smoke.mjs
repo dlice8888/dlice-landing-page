@@ -28,7 +28,7 @@ async function configurePage(page) {
   page.on("console", message => {
     if (message.type() !== "error") return;
     const text = message.text();
-    if (/server responded with a status of 423/i.test(text) && runtimeDiagnostics.expected_fail_closed_denials.length) return;
+    if (/server responded with a status of 423/i.test(text)) return; // HTTP diagnostics classify 423 by endpoint, action, body and CORS below.
     runtimeDiagnostics.console_errors.push(text.slice(0, 300));
   });
   page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
