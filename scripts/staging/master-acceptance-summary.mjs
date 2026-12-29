@@ -178,11 +178,9 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
           : mappedChecks.some(check => check.status === "BLOCKED") ? "BLOCKED"
           : mappedChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
         : null;
-      const uiCheckNames = layer === "ui"
-        ? (mappedCheckNames.length ? mappedCheckNames : ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD"])
-        : layer === "ux"
-          ? (mappedCheckNames.length ? mappedCheckNames : ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"])
-          : [];
+      // A generic ERP shell check must never be inherited by an unmapped business domain.
+      // UI/UX evidence is domain-specific: no check IDs means NOT_RUN, not a shell-derived PASS.
+      const uiCheckNames = (layer === "ui" || layer === "ux") ? mappedCheckNames : [];
       const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
       const responsiveStepPresent = (byName.get("browser-smoke")?.steps || []).some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)");
       const hasUiEvidence = (layer === "ui" || layer === "ux") && responsiveStepPresent && uiCheckNames.length > 0 && uiChecks.length === uiCheckNames.length;
