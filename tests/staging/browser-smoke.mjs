@@ -140,6 +140,48 @@ try {
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-cashier-mobile.png", fullPage: true });
   });
 
+  await check("BROWSER-MOBILE-KITCHEN-WORKSPACE", async () => {
+    await mobile.locator("#previewPosition").selectOption("kitchen_lead");
+    const label = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
+    assert.ok((label || "").includes("Kitchen / Production Lead"), `unexpected kitchen role: ${label}`);
+    await mobile.locator('#mobileNav [data-view="production"]').click();
+    const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.ok((title || "").includes("Produksi & KDS"), `unexpected kitchen workspace: ${title}`);
+    const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `kitchen workspace horizontal overflow: ${JSON.stringify(viewport)}`);
+    await mobile.screenshot({ path: "artifacts/ui-ux/erp-kitchen-lead-mobile.png", fullPage: true });
+  });
+
+  await check("BROWSER-MOBILE-INVENTORY-WORKSPACE", async () => {
+    await mobile.locator("#previewPosition").selectOption("inventory_controller");
+    const label = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
+    assert.ok((label || "").includes("Inventory Controller"), `unexpected inventory role: ${label}`);
+    await mobile.locator('#mobileNav [data-view="inventory"]').click();
+    const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.ok((title || "").includes("Persediaan & gudang"), `unexpected inventory workspace: ${title}`);
+    const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(viewport.scrollWidth <= viewport.width + 1, `inventory workspace horizontal overflow: ${JSON.stringify(viewport)}`);
+    await mobile.screenshot({ path: "artifacts/ui-ux/erp-inventory-controller-mobile.png", fullPage: true });
+  });
+
+  const procurement = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await configurePage(procurement);
+  await check("BROWSER-DESKTOP-PROCUREMENT-WORKSPACE", async () => {
+    const response = await procurement.goto(`${base}/erp.html`, { waitUntil: "domcontentloaded", timeout: 45000 });
+    assert.ok(response && response.status() < 400, `HTTP ${response?.status()}`);
+    await assertNotVercelProtection(procurement);
+    await procurement.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
+    await procurement.locator("#previewPosition").selectOption("procurement_officer");
+    const label = await procurement.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
+    assert.ok((label || "").includes("Procurement / Purchasing"), `unexpected procurement role: ${label}`);
+    await procurement.locator('#desktopNav [data-view="purchasing"]').click();
+    const title = await procurement.locator("#previewWorkspacePanel h2").first().textContent();
+    assert.ok((title || "").includes("Purchasing"), `unexpected procurement workspace: ${title}`);
+    const overflow = await procurement.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflow, false, "procurement workspace has horizontal overflow at desktop width");
+    await procurement.screenshot({ path: "artifacts/ui-ux/erp-procurement-desktop.png", fullPage: true });
+  });
+
   await check("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", async () => {
     // Exercise the protected read-only catalog action explicitly. UI rendering is
     // not required to call this endpoint, so relying on incidental page traffic
@@ -180,7 +222,7 @@ try {
 }
 
 const failed = results.filter((x) => x.status === "FAIL");
-const uiUxReport = { schema_version: 1, preview_host: parsed.hostname, checks: results, diagnostics: runtimeDiagnostics, summary: { passed: results.filter(x => x.status === "PASS").length, failed: failed.length, blocked: results.filter(x => x.status === "BLOCKED").length }, visual_validation: { desktop_viewport: "1440x900", mobile_viewports: ["Pixel 7", "390x844"], checks: ["horizontal_overflow", "semantic_headings", "accessible_jobdesk_selector_name", "mobile_touch_target", "role_switch_interaction", "http_status", "deployment_protection"] } };
+const uiUxReport = { schema_version: 1, preview_host: parsed.hostname, checks: results, diagnostics: runtimeDiagnostics, summary: { passed: results.filter(x => x.status === "PASS").length, failed: failed.length, blocked: results.filter(x => x.status === "BLOCKED").length }, visual_validation: { desktop_viewport: "1440x900", mobile_viewports: ["Pixel 7", "390x844"], roles: ["owner","cashier","kitchen_lead","inventory_controller","procurement_officer"], checks: ["horizontal_overflow", "semantic_headings", "accessible_jobdesk_selector_name", "mobile_touch_target", "role_switch_interaction", "domain_workspace_rendering", "http_status", "deployment_protection"] } };
 await (await import("node:fs/promises")).writeFile("artifacts/ui-ux/ui-ux-validation.json", JSON.stringify(uiUxReport, null, 2) + "\\n");
 if (runtimeDiagnostics.console_errors.length || runtimeDiagnostics.page_errors.length || runtimeDiagnostics.http_errors.length) { console.error("FAIL browser runtime diagnostics", JSON.stringify(runtimeDiagnostics)); process.exitCode = 1; }
 const blocked = results.filter((x) => x.status === "BLOCKED");
