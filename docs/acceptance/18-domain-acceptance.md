@@ -140,9 +140,9 @@ Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKI
 
 Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini pada baseline dashboard terakhir: **99 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **45 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
 
-Kontrak menginventarisasi **263 file test** yang ditemukan di `tests/` dan
+Kontrak menginventarisasi **264 file test** yang ditemukan di `tests/` dan
 `supabase/functions/`, memetakannya ke domain/lapisan, serta mencatat job eksekusi.
-Seluruh **263/263 file sudah dihubungkan ke `quality-contracts`**: 255 kontrak Node,
+Seluruh **264/264 file sudah dihubungkan ke `quality-contracts`**: 255 kontrak Node,
 runtime fault-injection, satu kontrak Staging provisioning, serta enam unit test Deno.
 Tiga test yang sebelumnya tidak terhubung kini dijalankan eksplisit oleh quality suite:
 supplier settlement proof validation, trusted Staging OIDC claims, dan QA Finance
