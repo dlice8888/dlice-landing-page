@@ -990,7 +990,9 @@
           "id": "backend_api",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "quality-contracts"
+          ]
         },
         {
           "id": "integrations",
@@ -2542,7 +2544,8 @@
         "D13"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "backend_api"
       ],
       "execution_job_ids": [
         "quality-contracts"

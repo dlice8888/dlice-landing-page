@@ -2,6 +2,7 @@ import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
+import { createHash } from "node:crypto";
 
 const CONTRACT = JSON.parse(readFileSync(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
 const LAYERS = CONTRACT.domains[0].required_layers.map(layer => layer.id);
@@ -100,13 +101,36 @@ async function firstError(job, token, apiBase) {
     return line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`;
   } catch (error) { return clean(`First failing step: ${failedStep}; ${error.message}`); }
 }
+export function parseMigrationProvenanceManifest(manifestContent, checksumContent) {
+  const source = Buffer.isBuffer(manifestContent) ? manifestContent : Buffer.from(String(manifestContent ?? ""), "utf8");
+  const expected = ["20261129170000","20261223160000","20261224120000","20261227162100","20261228120000"];
+  const lines = source.toString("utf8").trimEnd().split(/\r?\n/);
+  const header = "sequence\tversion\tfilename\tsha256\tgit_blob\tcommit";
+  const rows = lines.slice(1).map(line => line.split("\t"));
+  const actualChecksum = createHash("sha256").update(source).digest("hex");
+  const expectedChecksum = String(checksumContent ?? "").trim().split(/\s+/)[0];
+  const rowsValid = rows.length === expected.length && rows.every((row,index) =>
+    row.length === 6 && Number(row[0]) === index + 1 && row[1] === expected[index]
+    && row[2].startsWith(`${row[1]}_`)
+    && /^[a-f0-9]{64}$/i.test(row[3]) && /^[a-f0-9]{40}$/i.test(row[4])
+    && /^[a-f0-9]{40}$/i.test(row[5]));
+  return {
+    status: lines[0] === header && rowsValid && expectedChecksum === actualChecksum ? "PASS" : "FAIL",
+    expected_versions: expected,
+    count: rows.length,
+    checksum: {algorithm:"sha256",expected:expectedChecksum || null,actual:actualChecksum,verified:expectedChecksum === actualChecksum},
+    migrations: rows.map(row => ({sequence:Number(row[0]),version:row[1],filename:row[2],sha256:row[3],git_blob:row[4],commit:row[5]})),
+    provenance_verified: rowsValid && lines[0] === header,
+    order_verified: rowsValid,
+  };
+}
 export function parseUiValidationReport(content) {
   const source = Buffer.isBuffer(content) ? content.toString("utf8") : String(content ?? "");
   // Older browser artifacts ended with the two literal characters "\\n".
   // Accept them for historical evidence while the producer now emits a real newline.
   return JSON.parse(source.replace(/\\n\s*$/, "").trimEnd());
 }
-export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null) {
+export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null, migrationProvenance = null) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
     "procurement-contract":"Procurement/Supplier contract gate",
@@ -289,12 +313,12 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     run_url:runUrl, status:hasFailure?"FAIL":allPass?"PASS":"BLOCKED",
     gates, blocked_reasons:blockedReasons, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
     domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount,test_inventory_total:testInventorySummary.total,test_inventory_wired:testInventorySummary.wired,test_inventory_not_wired:testInventorySummary.not_wired,test_inventory_domain_layer_cells:testInventorySummary.domain_layer_cells,domain_layers_with_any_evidence:testInventorySummary.domain_layer_cells_with_any_evidence,domain_layers_without_any_evidence:testInventorySummary.domain_layer_cells_without_any_evidence,test_only_domain_layers:testInventorySummary.test_only_cells,job_only_domain_layers:testInventorySummary.job_only_cells}, learning_guide_url:learningGuideUrl, visual_capture:visualCapture, test_inventory:testInventorySummary, domains:domainRows,
-    artifacts:artifactLinks, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
+    artifacts:artifactLinks, migration_provenance:migrationProvenance || {status:"NOT_RUN",count:0,provenance_verified:false,order_verified:false,checksum:{verified:false}}, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
   };
 }
 async function main() {
   const env=process.env, token=env.GITHUB_TOKEN, apiBase=`https://api.github.com/repos/${env.GITHUB_REPOSITORY}`;
-  let jobs=[], artifacts=[], browserUiReport=null;
+  let jobs=[], artifacts=[], browserUiReport=null, migrationProvenance=null;
   if (token && env.GITHUB_RUN_ID) {
     try {
       const [j,a]=await Promise.all([apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/jobs?per_page=100`,token),apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/artifacts?per_page=100`,token)]);
@@ -309,9 +333,20 @@ async function main() {
           if (uiFile) browserUiReport=parseUiValidationReport(uiFile.content);
         } catch(error) { console.error("Browser UI/UX evidence lookup warning:",clean(error.message)); }
       }
+      const migrationArtifact=artifacts.find(item => /staging-migration-history-reconciliation/i.test(item.name));
+      if (migrationArtifact) {
+        try {
+          const response=await fetch(`${apiBase}/actions/artifacts/${migrationArtifact.id}/zip`,{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"}});
+          if (!response.ok) throw new Error(`artifact download returned HTTP ${response.status}`);
+          const entries=unzipEntries(Buffer.from(await response.arrayBuffer()));
+          const manifest=entries.find(file => file.name.endsWith("staging-migration-provenance.tsv"));
+          const checksum=entries.find(file => file.name.endsWith("staging-migration-provenance.tsv.sha256"));
+          if (manifest && checksum) migrationProvenance=parseMigrationProvenanceManifest(manifest.content,checksum.content);
+        } catch(error) { console.error("Migration provenance evidence lookup warning:",clean(error.message)); }
+      }
     } catch(error) { console.error("Evidence API lookup warning:",clean(error.message)); }
   }
-  const report=buildAcceptanceSummary(env,jobs,artifacts,browserUiReport);
+  const report=buildAcceptanceSummary(env,jobs,artifacts,browserUiReport,migrationProvenance);
   if (token) {
     for (const domain of report.domains) {
       for (const layer of Object.values(domain.layers)) {
@@ -341,7 +376,7 @@ async function main() {
     return [`**${layer.status}**`, ...jobLinks, testSummary, ...testLinks, error, ...artifactLinks].filter(Boolean).join("<br>") || "NOT_RUN";
   };
   const rows=report.domains.map(d=>`| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(layer => layerCell(d.layers[layer])).join(" | ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${clean(d.first_error||"—").replaceAll("|","\\|")} |`).join("\n");
-  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Test inventory: ${report.coverage.test_inventory_wired}/${report.coverage.test_inventory_total} wired; ${report.coverage.test_inventory_not_wired} unwired; test-file mappings cover ${report.coverage.test_inventory_domain_layer_cells} cells. Combined direct-job and test evidence covers ${report.coverage.domain_layers_with_any_evidence}/144 cells; ${report.coverage.domain_layers_without_any_evidence} have neither.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; individual UI/UX assertions and screenshot artifacts are linked in the corresponding domain/layer cells.\n\n| ID | Domain | Status | Database | Business Process | Backend/API | Integrations | Security | UI | UX | Performance | First failing job | First error |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
+  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Test inventory: ${report.coverage.test_inventory_wired}/${report.coverage.test_inventory_total} wired; ${report.coverage.test_inventory_not_wired} unwired; test-file mappings cover ${report.coverage.test_inventory_domain_layer_cells} cells. Combined direct-job and test evidence covers ${report.coverage.domain_layers_with_any_evidence}/144 cells; ${report.coverage.domain_layers_without_any_evidence} have neither.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; individual UI/UX assertions and screenshot artifacts are linked in the corresponding domain/layer cells.\n- Migration provenance: **${report.migration_provenance.status}**; ${report.migration_provenance.count}/5 ordered migrations; SHA-256 verified: ${report.migration_provenance.checksum.verified ? "yes" : "no"}; Git provenance verified: ${report.migration_provenance.provenance_verified ? "yes" : "no"}.\n\n| ID | Domain | Status | Database | Business Process | Backend/API | Integrations | Security | UI | UX | Performance | First failing job | First error |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n${rows}\n\n### Hosted migration provenance\n\n| Sequence | Migration | SHA-256 | Git blob | Provenance commit |\n|---:|---|---|---|---|\n${report.migration_provenance.migrations?.map(m => `| ${m.sequence} | ${m.filename} | ` + "`" + `${m.sha256}` + "`" + ` | ` + "`" + `${m.git_blob}` + "`" + ` | ` + "`" + `${m.commit}` + "`" + ` |`).join("\n") || "| — | Manifest unavailable | — | — | — |"}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY,md);
   console.log(JSON.stringify(report,null,2));
   if (report.status==="FAIL") process.exitCode=1;

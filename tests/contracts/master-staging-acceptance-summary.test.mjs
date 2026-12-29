@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { createHash } from "node:crypto";
+import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport, parseMigrationProvenanceManifest } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -509,7 +510,7 @@ test("a passing security subcheck cannot waive other skipped tenant-security evi
 test("UI validation parser accepts valid JSON and legacy literal newline suffix", () => {
   const report = { checks: [{ label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" }] };
   const json = JSON.stringify(report, null, 2);
-  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\n")), report);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
   assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
 });
 
@@ -619,9 +620,9 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
   assert.equal(report.coverage.test_inventory_total, 263);
   assert.equal(report.coverage.test_inventory_wired, 263);
   assert.equal(report.coverage.test_inventory_not_wired, 0);
-  assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
-  assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
-  assert.equal(report.coverage.domain_layers_without_any_evidence, 20);
+  assert.equal(report.coverage.test_inventory_domain_layer_cells, 104);
+  assert.equal(report.coverage.domain_layers_with_any_evidence, 125);
+  assert.equal(report.coverage.domain_layers_without_any_evidence, 19);
   assert.equal(report.coverage.test_only_domain_layers, 0);
   assert.equal(report.coverage.job_only_domain_layers, 21);
   const franchise = report.domains.find(domain => domain.id === "D13");
@@ -671,8 +672,8 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
   assert.equal(report.workflow_job_count, 40);
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
-  assert.equal(report.coverage.domain_layers_mapped, 124);
-  assert.equal(report.coverage.domain_layers_unmapped, 20);
+  assert.equal(report.coverage.domain_layers_mapped, 125);
+  assert.equal(report.coverage.domain_layers_unmapped, 19);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
   assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
@@ -893,4 +894,55 @@ test("browser smoke recognizes only verified public tenant-routing 423 responses
   assert.match(source, /origin: parsed\.origin/);
   assert.match(source, /access-control-allow-origin/);
   assert.match(source, /runtimeDiagnostics\.http_errors\.push/);
+});
+
+
+test("hosted migration dry-run evidence is bound to ordered SHA-256 and Git blob provenance", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.match(workflow, /Build ordered migration checksum and Git provenance manifest/);
+  assert.match(workflow, /sha256sum "\$file"/);
+  assert.match(workflow, /git rev-parse "HEAD:\$file"/);
+  assert.match(workflow, /staging-migration-provenance\.tsv\.sha256/);
+  assert.match(workflow, /Dry-run migration order differs from the canonical five-version sequence/);
+  const orderedVersions = ["20261129170000", "20261223160000", "20261224120000", "20261227162100", "20261228120000"].map(version => workflow.indexOf(version));
+  assert.ok(orderedVersions.every((position, index) => position >= 0 && (index === 0 || position > orderedVersions[index - 1])));
+});
+
+test("dashboard verifies ordered five-migration SHA-256 and Git provenance manifest", () => {
+  const versions = ["20261129170000","20261223160000","20261224120000","20261227162100","20261228120000"];
+  const rows = versions.map((version,index) => [
+    String(index + 1), version, `${version}_verified_migration.sql`,
+    "a".repeat(64), "b".repeat(40), "c".repeat(40),
+  ].join("\t"));
+  const manifest = Buffer.from(["sequence\tversion\tfilename\tsha256\tgit_blob\tcommit", ...rows, ""].join("\n"));
+  const checksum = createHash("sha256").update(manifest).digest("hex");
+  const report = parseMigrationProvenanceManifest(manifest, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(report.status, "PASS");
+  assert.equal(report.count, 5);
+  assert.equal(report.order_verified, true);
+  assert.equal(report.provenance_verified, true);
+  assert.equal(report.checksum.verified, true);
+  const corrupted = Buffer.from(manifest.toString("utf8").replace("20261223160000", "20261224120000"));
+  const invalid = parseMigrationProvenanceManifest(corrupted, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(invalid.status, "FAIL");
+  assert.equal(invalid.checksum.verified, false);
+  assert.equal(buildAcceptanceSummary().migration_provenance.status, "NOT_RUN");
+});
+
+test("dashboard source loads the migration provenance artifact and renders checksum details", async () => {
+  const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
+  assert.match(source, /staging-migration-history-reconciliation/);
+  assert.match(source, /parseMigrationProvenanceManifest\(manifest\.content,checksum\.content\)/);
+  assert.match(source, /Hosted migration provenance/);
+  assert.match(source, /migration_provenance\.checksum\.verified/);
+});
+
+test("Franchise RPC contract is mapped to the backend API acceptance layer without claiming integrations", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  const franchise = contract.domains.find(domain => domain.id === "D13");
+  assert.ok(franchise.required_layers.find(layer => layer.id === "backend_api").job_ids.includes("quality-contracts"));
+  const testEntry = contract.test_inventory.find(entry => entry.path === "tests/contracts/franchise-expansion-contract.test.mjs");
+  assert.ok(testEntry.layer_ids.includes("backend_api"));
+  assert.ok(!franchise.required_layers.find(layer => layer.id === "integrations").job_ids.length,
+    "Franchise royalty/partner integrations are not implemented or evidenced; keep this cell open");
 });
