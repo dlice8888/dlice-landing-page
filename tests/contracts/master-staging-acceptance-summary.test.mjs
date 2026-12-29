@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { createHash } from "node:crypto";
+import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport, parseMigrationProvenanceManifest } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -905,4 +906,33 @@ test("hosted migration dry-run evidence is bound to ordered SHA-256 and Git blob
   assert.match(workflow, /Dry-run migration order differs from the canonical five-version sequence/);
   const orderedVersions = ["20261129170000", "20261223160000", "20261224120000", "20261227162100", "20261228120000"].map(version => workflow.indexOf(version));
   assert.ok(orderedVersions.every((position, index) => position >= 0 && (index === 0 || position > orderedVersions[index - 1])));
+});
+
+test("dashboard verifies ordered five-migration SHA-256 and Git provenance manifest", () => {
+  const versions = ["20261129170000","20261223160000","20261224120000","20261227162100","20261228120000"];
+  const rows = versions.map((version,index) => [
+    String(index + 1), version, `${version}_verified_migration.sql`,
+    "a".repeat(64), "b".repeat(40), "c".repeat(40),
+  ].join("\\t"));
+  const manifest = Buffer.from(["sequence\\tversion\\tfilename\\tsha256\\tgit_blob\\tcommit", ...rows, ""].join("\\n"));
+  const checksum = createHash("sha256").update(manifest).digest("hex");
+  const report = parseMigrationProvenanceManifest(manifest, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(report.status, "PASS");
+  assert.equal(report.count, 5);
+  assert.equal(report.order_verified, true);
+  assert.equal(report.provenance_verified, true);
+  assert.equal(report.checksum.verified, true);
+  const corrupted = Buffer.from(manifest.toString("utf8").replace("20261223160000", "20261224120000"));
+  const invalid = parseMigrationProvenanceManifest(corrupted, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(invalid.status, "FAIL");
+  assert.equal(invalid.checksum.verified, false);
+  assert.equal(buildAcceptanceSummary().migration_provenance.status, "NOT_RUN");
+});
+
+test("dashboard source loads the migration provenance artifact and renders checksum details", async () => {
+  const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
+  assert.match(source, /staging-migration-history-reconciliation/);
+  assert.match(source, /parseMigrationProvenanceManifest\(manifest\.content,checksum\.content\)/);
+  assert.match(source, /Hosted migration provenance/);
+  assert.match(source, /migration_provenance\.checksum\.verified/);
 });
