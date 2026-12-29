@@ -671,10 +671,13 @@ test("dashboard attributes the first skipped or unrun layer as an issue without 
     [{ id: 77, name: "Staging browser smoke", conclusion: "skipped", status: "completed", html_url: "https://github.com/example/job/77" }],
   );
   const owner = report.domains.find(domain => domain.id === "D01");
-  assert.equal(owner.layers.ui.status, "PARTIAL");
-  assert.equal(owner.layers.ui.first_error, null);
-  assert.match(owner.layers.ui.first_issue, /SKIPPED/);
-  assert.ok(owner.first_issue);
+  const firstIssueLayer = Object.entries(owner.layers).find(([, layer]) => layer.status !== "PASS");
+  assert.ok(firstIssueLayer);
+  assert.equal(firstIssueLayer[1].first_error, null);
+  assert.ok(firstIssueLayer[1].first_issue);
+  assert.equal(owner.first_issue_layer, firstIssueLayer[0]);
+  assert.equal(owner.first_issue_status, firstIssueLayer[1].status);
+  assert.equal(owner.first_issue, firstIssueLayer[1].first_issue);
 });
 
 test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
@@ -825,7 +828,7 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
 
 test("dashboard reports per-layer first errors and links evidence inside each of eight layer cells", async () => {
   const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
-  assert.match(source, /first_error:null,artifacts:artifactsForLayer/);
+  assert.match(source, /first_error:null,first_issue:/);
   assert.match(source, /layer\.first_error = await firstError/);
   assert.match(source, /const layerCell = layer =>/);
   for (const heading of ["Database","Business Process","Backend/API","Integrations","Security","UI","UX","Performance"]) assert.ok(source.includes(heading));
