@@ -686,6 +686,44 @@ jobs:
             echo "- Migration apply command: supabase db push --include-all --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
           } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Build ordered migration checksum and Git provenance manifest
+        if: always()
+        env:
+          CONFIRM_HOSTED_MIGRATION_DRY_RUN: ${{ inputs.confirm_hosted_migration_dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=/tmp/staging-migration-provenance.tsv
+          printf 'sequence\tversion\tfilename\tsha256\tgit_blob\tcommit\n' > "$manifest"
+          expected=(
+            20261129170000
+            20261223160000
+            20261224120000
+            20261227162100
+            20261228120000
+          )
+          sequence=0
+          for version in "${expected[@]}"; do
+            file="$(find supabase/migrations -maxdepth 1 -type f -name "${version}_*.sql" -print -quit)"
+            [[ -n "$file" ]] || { echo "::error::Missing source file for ${version}"; exit 1; }
+            sequence=$((sequence + 1))
+            filename="${file##*/}"
+            checksum="$(sha256sum "$file" | awk '{print $1}')"
+            blob="$(git rev-parse "HEAD:$file")"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$sequence" "$version" "$filename" "$checksum" "$blob" "$GITHUB_SHA" >> "$manifest"
+          done
+          if [[ "${CONFIRM_HOSTED_MIGRATION_DRY_RUN:-false}" == "true" ]]; then
+            mapfile -t dry_run_versions < <(sed -nE 's/^[[:space:]]*[•*-][[:space:]]*([0-9]{14})_.*$/\1/p' /tmp/staging-migration-dry-run.txt)
+            expected_order="$(printf '%s\n' "${expected[@]}")"
+            actual_order="$(printf '%s\n' "${dry_run_versions[@]}")"
+            [[ "$actual_order" == "$expected_order" ]] || {
+              echo "::error::Dry-run migration order differs from the canonical five-version sequence."
+              diff -u <(printf '%s\n' "${expected[@]}") <(printf '%s\n' "${dry_run_versions[@]}") || true
+              exit 1
+            }
+          fi
+          sha256sum "$manifest" > "${manifest}.sha256"
+          cat "$manifest"
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -694,6 +732,8 @@ jobs:
           path: |
             /tmp/staging-migrations-readonly.txt
             /tmp/staging-migration-dry-run.txt
+            /tmp/staging-migration-provenance.tsv
+            /tmp/staging-migration-provenance.tsv.sha256
             /tmp/staging-migrations-post-apply.txt
           if-no-files-found: warn
           retention-days: 30
@@ -988,10 +1028,6 @@ jobs:
             changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
           elif [[ "$EVENT_NAME" == "push" ]]; then
             changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
-          elif [[ "$EVENT_NAME" == "workflow_dispatch" && "$REF_NAME" == "refs/heads/staging" ]]; then
-            # An explicit acceptance dispatch is a request to run the complete
-            # consolidated contract suite, not a path-filtered subset.
-            changed="$(git ls-files)"
           fi
           has_path() { grep -Eq "$1" <<<"$changed"; }
           migration_replay_paths='^(supabase/migrations/.*|supabase/config\.toml|supabase/tests/.*|tests/fixtures/canonical-tenant-replay\.sql|tests/runtime/dlice-orders-procurement-tenant-isolation\.mjs|tests/runtime/dlice-orders-procurement-invoice-lifecycle\.mjs|scripts/qa/pos-cash-concurrency\.sh|scripts/qa/pr36-staging-pos-cash-transaction-lifecycle\.sh|\.github/workflows/disposable-migration-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'

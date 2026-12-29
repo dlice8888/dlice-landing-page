@@ -46,3 +46,12 @@ A row may move from `NOT_BUILT` only when all of the following are true:
 ## Safety boundaries
 
 This register is documentation and test-planning only. It does not authorize hosted migration apply, Staging business-data writes, fixture mutation against shared Staging, release-gate changes, or Production changes. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until their independent probes pass.
+
+
+## 20th acceptance item — Cookies reseller end-to-end process
+
+| Process | Priority | Accountable role | Required acceptance evidence | Status |
+|---|---|---|---|---|
+| D02/D03 Cookies reseller commercial-to-finance chain | P0 | Reseller Product Owner + Finance Controller | One authenticated Staging E2E trace must prove Owner → Master Produk → Katalog → exactly 4 approved ecer prices → exactly 28 reseller quantity tiers → H-2 cutoff at 00:00 → authorized approval → immutable order-item price snapshot → payment → receipt → inventory/finished-goods effect → balanced Finance posting and audit trail. Every step must share correlation/order IDs; database reconciliation must match the immutable snapshot and ledger. | `NOT_RUN` |
+
+This is a cross-domain process acceptance item, not a 20th unmapped domain-layer cell. The domain matrix remains 19 unmapped cells out of 144; this additional critical scenario is independently tracked so a mapped job or unit contract cannot certify the complete commercial-to-finance journey.

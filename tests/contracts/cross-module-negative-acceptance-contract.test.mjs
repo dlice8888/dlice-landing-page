@@ -21,3 +21,8 @@ test("P01-P15 remains read-only with both release gates closed",()=>{
  assert.match(probe,/STAGING_IT_must_have_no_operational_profile/);
  assert.match(probe,/STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
 });
+
+
+test("Finance settlement listing disambiguates payment settlement item embedding by the legacy settlement FK",()=>{
+ assert.match(edge,/payment_settlement_items!payment_settlement_items_settlement_id_fkey\(id,payment_record_id,pos_sale_id,amount_idr\)/);
+});

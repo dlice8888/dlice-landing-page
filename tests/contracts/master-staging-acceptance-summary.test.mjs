@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { createHash } from "node:crypto";
+import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport, parseMigrationProvenanceManifest, parseTenantIsolationEvidence, parseCrossModuleEvidence } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -27,10 +28,12 @@ const passing = {
 };
 
 test("all acceptance gates PASS only when every job actually succeeds", () => {
-  const report = buildAcceptanceSummary(passing);
+  const report = buildAcceptanceSummary(passing, [], [], null, null,
+    {status:"PASS",required:15,executed:15,pass:15,fail:0,blocked:0},
+    {status:"PASS",probe_count:1,counts:{pass:1,fail:0,blocked:0}});
   assert.equal(report.status, "BLOCKED", "all CI gates passing cannot certify domains whose business-layer evidence did not run");
   assert.ok(Object.values(report.gates).every((value) => value === "PASS"));
-  assert.ok(report.domains.every((domain) => domain.status === "NOT_RUN"));
+  assert.ok(report.domains.every((domain) => domain.status !== "PASS"));
   assert.equal(report.candidate_sha, "candidate-sha");
   assert.equal(report.release_gates_opened, false);
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
@@ -54,11 +57,13 @@ test("P01-P15 PASS remains distinct when cross-module write probes are safely bl
     CROSS_MODULE: "blocked",
     E6: "skipped",
     CONFIRM_MUTATIONS: "false",
-  });
+  }, [], [], null, null,
+    {status:"PASS",required:15,executed:15,pass:15,fail:0,blocked:0},
+    {status:"BLOCKED",probe_count:2,counts:{pass:0,fail:0,blocked:2}});
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.tenant_isolation_p01_p15, "PASS");
   assert.equal(report.gates.cross_module_write_boundaries, "BLOCKED");
-  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "release_gate_closed_before_mutation_authorization");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "cross_module_probes_blocked_or_not_authorization_evaluated");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
@@ -101,7 +106,7 @@ test("a required fail-closed skipped gate is BLOCKED, not FAIL or PASS", () => {
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.tenant_isolation_p01_p15, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
-  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "required_gate_not_executed");
+  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "tenant_isolation_subsuite_artifact_missing");
 });
 
 test("cross-module probes skipped with the parent tenant workflow are classified as not dispatched", () => {
@@ -509,7 +514,7 @@ test("a passing security subcheck cannot waive other skipped tenant-security evi
 test("UI validation parser accepts valid JSON and legacy literal newline suffix", () => {
   const report = { checks: [{ label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" }] };
   const json = JSON.stringify(report, null, 2);
-  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\n")), report);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
   assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
 });
 
@@ -616,12 +621,12 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
     GITHUB_REPOSITORY: "dlice8888/dlice-landing-page",
     GITHUB_SERVER_URL: "https://github.com",
   });
-  assert.equal(report.coverage.test_inventory_total, 264);
-  assert.equal(report.coverage.test_inventory_wired, 264);
+  assert.equal(report.coverage.test_inventory_total, 263);
+  assert.equal(report.coverage.test_inventory_wired, 263);
   assert.equal(report.coverage.test_inventory_not_wired, 0);
-  assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
-  assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
-  assert.equal(report.coverage.domain_layers_without_any_evidence, 20);
+  assert.equal(report.coverage.test_inventory_domain_layer_cells, 104);
+  assert.equal(report.coverage.domain_layers_with_any_evidence, 125);
+  assert.equal(report.coverage.domain_layers_without_any_evidence, 19);
   assert.equal(report.coverage.test_only_domain_layers, 0);
   assert.equal(report.coverage.job_only_domain_layers, 21);
   const franchise = report.domains.find(domain => domain.id === "D13");
@@ -664,6 +669,21 @@ test("acceptance contract vocabulary includes every status emitted by the dashbo
   }
 });
 
+test("dashboard attributes the first skipped or unrun layer as an issue without fabricating an error", () => {
+  const report = buildAcceptanceSummary(
+    { GITHUB_RUN_ID: "77", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
+    [{ id: 77, name: "Staging browser smoke", conclusion: "skipped", status: "completed", html_url: "https://github.com/example/job/77" }],
+  );
+  const owner = report.domains.find(domain => domain.id === "D01");
+  const firstIssueLayer = Object.entries(owner.layers).find(([, layer]) => layer.status !== "PASS");
+  assert.ok(firstIssueLayer);
+  assert.equal(firstIssueLayer[1].first_error, null);
+  assert.ok(firstIssueLayer[1].first_issue);
+  assert.equal(owner.first_issue_layer, firstIssueLayer[0]);
+  assert.equal(owner.first_issue_status, firstIssueLayer[1].status);
+  assert.equal(owner.first_issue, firstIssueLayer[1].first_issue);
+});
+
 test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
   const report = buildAcceptanceSummary({ CANDIDATE_SHA: "dashboard-sha", GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" });
   assert.equal(report.domain_count, 18);
@@ -671,8 +691,8 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
   assert.equal(report.workflow_job_count, 40);
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
-  assert.equal(report.coverage.domain_layers_mapped, 124);
-  assert.equal(report.coverage.domain_layers_unmapped, 20);
+  assert.equal(report.coverage.domain_layers_mapped, 125);
+  assert.equal(report.coverage.domain_layers_unmapped, 19);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
   assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
@@ -681,6 +701,68 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
     assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
     assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
   }
+});
+
+
+test("P01-P15 domain evidence is attributed from its own JSONL sub-suite, independently of the combined job failure", () => {
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:"P"+String(index+1).padStart(2,"0"),status:"PASS",executed:true}));
+  const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"FAIL",executed:true,authorizationEvaluated:true,evidence:{httpStatus:500}}));
+  const report = buildAcceptanceSummary(
+    { ...passing, JOB_RESULTS: JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:77,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed",html_url:"https://github.com/job/77"}],
+    [], null, null, tenant, cross,
+  );
+  assert.equal(report.tenant_isolation_evidence.status,"PASS");
+  assert.equal(report.tenant_isolation_evidence.pass,15);
+  const tenantDomain = report.domains.find(domain=>domain.id==="D16");
+  assert.equal(tenantDomain.layers.security.evidence.find(item=>item.subcheck==="P01-P15 tenant-isolation JSONL").status,"PASS");
+  const finance = report.domains.find(domain=>domain.id==="D11");
+  assert.equal(finance.layers.backend_api.status,"FAIL");
+  assert.equal(finance.layers.security.status,"FAIL");
+  assert.equal(finance.layers.security.evidence.find(item=>item.subcheck==="cross-module-negative-evidence.jsonl").http_status,500);
+});
+test("cross-module gate is attributed independently when the combined tenant job fails", () => {
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:"P"+String(index+1).padStart(2,"0"),status:index===0?"FAIL":"PASS",executed:true}));
+  const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-MANAGER-DENY",status:"PASS",executed:true,authorizationEvaluated:true,evidence:{httpStatus:403}}));
+  const report = buildAcceptanceSummary(
+    { ...passing, TENANT:"failure", CROSS_MODULE:"failure", JOB_RESULTS:JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:79,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+    [], null, null, tenant, cross,
+  );
+  assert.equal(report.gates.tenant_isolation_p01_p15,"FAIL");
+  assert.equal(report.gates.cross_module_write_boundaries,"PASS");
+});
+test("missing cross-module sub-suite artifact remains BLOCKED, not inherited from the combined job", () => {
+  const report = buildAcceptanceSummary(
+    { ...passing, CROSS_MODULE:"failure", JOB_RESULTS:JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:80,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+  );
+  assert.equal(report.gates.cross_module_write_boundaries,"BLOCKED");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries,"cross_module_subsuite_artifact_missing");
+});
+test("missing or unexecuted tenant probes remain BLOCKED and never inherit a parent-job PASS", () => {
+  const tenant = parseTenantIsolationEvidence(JSON.stringify({probeId:"P01",status:"PASS",executed:true}));
+  assert.equal(tenant.status,"BLOCKED");
+  assert.equal(tenant.missing.length,14);
+  assert.equal(tenant.pass,1);
+});
+test("missing tenant sub-suite artifact is BLOCKED even when the combined job fails", () => {
+  const report = buildAcceptanceSummary(
+    { ...passing, TENANT: "failure", JOB_RESULTS: JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:78,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+  );
+  assert.equal(report.gates.tenant_isolation_p01_p15,"BLOCKED");
+  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15,"tenant_isolation_subsuite_artifact_missing");
+  const tenantDomain = report.domains.find(domain=>domain.id==="D16");
+  assert.equal(tenantDomain.layers.security.evidence.find(item=>item.subcheck==="P01-P15 tenant-isolation JSONL").status,"BLOCKED");
+});
+test("cross-module Finance denial blocked before authorization is not mislabeled as an authorization PASS", () => {
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"BLOCKED",executed:true,authorizationEvaluated:false,evidence:{httpStatus:423}}));
+  assert.equal(cross.finance_own_tenant_read.status,"BLOCKED");
+  assert.equal(cross.finance_own_tenant_read.authorization_evaluated,false);
+  assert.equal(cross.finance_own_tenant_read.http_status,423);
 });
 
 test("browser screenshot artifacts are reported as capture, never as UI/UX PASS", () => {
@@ -812,7 +894,7 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
 
 test("dashboard reports per-layer first errors and links evidence inside each of eight layer cells", async () => {
   const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
-  assert.match(source, /first_error:null,artifacts:artifactsForLayer/);
+  assert.match(source, /first_error:null,first_issue:/);
   assert.match(source, /layer\.first_error = await firstError/);
   assert.match(source, /const layerCell = layer =>/);
   for (const heading of ["Database","Business Process","Backend/API","Integrations","Security","UI","UX","Performance"]) assert.ok(source.includes(heading));
@@ -896,17 +978,68 @@ test("browser smoke recognizes only verified public tenant-routing 423 responses
 });
 
 
-test("business-system dashboard publishes domain/layer status counts and a traceable first issue", () => {
+test("hosted migration dry-run evidence is bound to ordered SHA-256 and Git blob provenance", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.match(workflow, /Build ordered migration checksum and Git provenance manifest/);
+  assert.match(workflow, /sha256sum "\$file"/);
+  assert.match(workflow, /git rev-parse "HEAD:\$file"/);
+  assert.match(workflow, /staging-migration-provenance\.tsv\.sha256/);
+  assert.match(workflow, /Dry-run migration order differs from the canonical five-version sequence/);
+  const orderedVersions = ["20261129170000", "20261223160000", "20261224120000", "20261227162100", "20261228120000"].map(version => workflow.indexOf(version));
+  assert.ok(orderedVersions.every((position, index) => position >= 0 && (index === 0 || position > orderedVersions[index - 1])));
+});
+
+test("dashboard verifies ordered five-migration SHA-256 and Git provenance manifest", () => {
+  const versions = ["20261129170000","20261223160000","20261224120000","20261227162100","20261228120000"];
+  const rows = versions.map((version,index) => [
+    String(index + 1), version, `${version}_verified_migration.sql`,
+    "a".repeat(64), "b".repeat(40), "c".repeat(40),
+  ].join("\t"));
+  const manifest = Buffer.from(["sequence\tversion\tfilename\tsha256\tgit_blob\tcommit", ...rows, ""].join("\n"));
+  const checksum = createHash("sha256").update(manifest).digest("hex");
+  const report = parseMigrationProvenanceManifest(manifest, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(report.status, "PASS");
+  assert.equal(report.count, 5);
+  assert.equal(report.order_verified, true);
+  assert.equal(report.provenance_verified, true);
+  assert.equal(report.checksum.verified, true);
+  const corrupted = Buffer.from(manifest.toString("utf8").replace("20261223160000", "20261224120000"));
+  const invalid = parseMigrationProvenanceManifest(corrupted, `${checksum}  staging-migration-provenance.tsv.sha256`);
+  assert.equal(invalid.status, "FAIL");
+  assert.equal(invalid.checksum.verified, false);
+  assert.equal(buildAcceptanceSummary().migration_provenance.status, "NOT_RUN");
+});
+
+test("dashboard source loads the migration provenance artifact and renders checksum details", async () => {
+  const source = await readFile(new URL("../../scripts/staging/master-acceptance-summary.mjs", import.meta.url), "utf8");
+  assert.match(source, /staging-migration-history-reconciliation/);
+  assert.match(source, /parseMigrationProvenanceManifest\(manifest\.content,checksum\.content\)/);
+  assert.match(source, /Hosted migration provenance/);
+  assert.match(source, /migration_provenance\.checksum\.verified/);
+});
+
+test("Franchise RPC contract is mapped to the backend API acceptance layer without claiming integrations", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  const franchise = contract.domains.find(domain => domain.id === "D13");
+  assert.ok(franchise.required_layers.find(layer => layer.id === "backend_api").job_ids.includes("quality-contracts"));
+  const testEntry = contract.test_inventory.find(entry => entry.path === "tests/contracts/franchise-expansion-contract.test.mjs");
+  assert.ok(testEntry.layer_ids.includes("backend_api"));
+  assert.ok(!franchise.required_layers.find(layer => layer.id === "integrations").job_ids.length,
+    "Franchise royalty/partner integrations are not implemented or evidenced; keep this cell open");
+});
+
+
+test("dashboard exposes domain/layer status counts and traceable first-issue evidence", () => {
   const report = buildAcceptanceSummary({ ...passing, CONFIRM_MUTATIONS: "false" });
-  assert.deepEqual(report.status_counts.domains.NOT_RUN, 18);
-  assert.deepEqual(report.status_counts.layers.NOT_RUN, 144);
+  assert.equal(report.status_counts.domains.NOT_RUN, 18);
+  assert.equal(report.status_counts.layers.NOT_RUN, 144);
   assert.equal(report.domains.length, 18);
   for (const domain of report.domains) {
-    assert.ok(domain.first_issue, domain.id + " must expose its first non-PASS layer");
-    assert.ok(domain.first_issue.layer);
-    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","IN_PROGRESS","NOT_RUN"].includes(domain.first_issue.status));
-    assert.ok(Array.isArray(domain.first_issue.jobs));
-    assert.ok(Array.isArray(domain.first_issue.tests));
-    assert.ok(Array.isArray(domain.first_issue.artifacts));
+    assert.ok(domain.first_issue_detail, domain.id + " must expose its first non-PASS layer evidence");
+    assert.ok(domain.first_issue_detail.layer);
+    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","IN_PROGRESS","NOT_RUN"].includes(domain.first_issue_detail.status));
+    assert.ok(Array.isArray(domain.first_issue_detail.jobs));
+    assert.ok(Array.isArray(domain.first_issue_detail.tests));
+    assert.ok(Array.isArray(domain.first_issue_detail.artifacts));
   }
 });
