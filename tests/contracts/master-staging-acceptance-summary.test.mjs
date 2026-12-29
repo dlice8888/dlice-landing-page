@@ -594,6 +594,36 @@ test("responsive UI check IDs are unique and every mapped viewport is captured b
   }
 });
 
+test("repository test inventory is complete, domain-layer mapped, and execution traceable", () => {
+  const report = buildAcceptanceSummary({
+    CANDIDATE_SHA: "inventory-sha",
+    GITHUB_RUN_ID: "84",
+    GITHUB_REPOSITORY: "dlice8888/dlice-landing-page",
+    GITHUB_SERVER_URL: "https://github.com",
+  });
+  assert.equal(report.coverage.test_inventory_total, 263);
+  assert.equal(report.coverage.test_inventory_wired, 260);
+  assert.equal(report.coverage.test_inventory_not_wired, 3);
+  assert.equal(report.coverage.test_inventory_domain_layer_cells, 94);
+  const franchise = report.domains.find(domain => domain.id === "D13");
+  assert.ok(franchise.layers.business_process.tests.some(test => test.path === "tests/contracts/franchise-expansion-contract.test.mjs"));
+  const unrun = report.test_inventory.tests.find(test => test.path === "supabase/functions/staging-tenant-session/claims_test.ts");
+  assert.equal(unrun.execution_state, "NOT_WIRED");
+  assert.equal(unrun.source_url, "https://github.com/dlice8888/dlice-landing-page/blob/inventory-sha/supabase/functions/staging-tenant-session/claims_test.ts");
+  assert.ok(report.domains.find(domain => domain.id === "D16").layers.security.tests.some(test => test.path === unrun.path));
+});
+
+test("wired domain test evidence stays PARTIAL when only the global quality suite passes", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    CANDIDATE_SHA: "inventory-sha",
+    JOB_RESULTS: JSON.stringify({ "quality-contracts": { result: "success" } }),
+  });
+  const franchise = report.domains.find(domain => domain.id === "D13");
+  assert.equal(franchise.layers.business_process.status, "PARTIAL");
+  assert.ok(franchise.layers.business_process.tests.some(test => test.status === "PASS"));
+});
+
 test("acceptance contract vocabulary includes every status emitted by the dashboard", async () => {
   const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
   for (const status of ["PASS", "PARTIAL", "FAIL", "BLOCKED", "SKIPPED", "IN_PROGRESS", "NOT_RUN"]) {
