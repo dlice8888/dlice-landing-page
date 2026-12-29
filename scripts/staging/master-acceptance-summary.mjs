@@ -21,8 +21,15 @@ const GATE_ENV = {
 const clean = (s) => String(s ?? "").replace(/\u001b\[[0-9;]*m/g,"").replace(/(Bearer\s+)[^\s]+/gi,"$1[REDACTED]").replace(/(token|password|secret)(\s*[:=]\s*)[^\s,;]+/gi,"$1$2[REDACTED]").slice(0,500);
 export function extractFirstErrorLine(log) {
   const lines = String(log ?? "").split(String.fromCharCode(10));
-  const detail = lines.find(line => /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error:|FATAL:|ERROR:)/.test(line) && !/node_modules|deprecated|warning/i.test(line));
-  const annotation = lines.find(line => line.includes("##[error]"));
+  const isNoise = line => /node_modules|deprecated|warning/i.test(line)
+    || /"test"\\s*:\\s*"echo.*no test specified/i.test(line)
+    || /Error:\\s*no test specified/i.test(line);
+  const detail = lines.find(line => !isNoise(line) && (
+    /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|FATAL:|ERROR:)/.test(line)
+    || /^\\s*(?:FAIL|BLOCKED)\\b/.test(line)
+    || /(?:^|\\s)Error:/.test(line)
+  ));
+  const annotation = lines.find(line => line.includes("##[error]") && !isNoise(line));
   return clean(detail || annotation || "");
 }
 function statusOf(job) {
@@ -47,7 +54,7 @@ async function apiJson(url, token) {
   if (!response.ok) throw new Error(`GitHub API ${response.status} for ${url}`);
   return response.json();
 }
-function unzipLogText(bytes) {
+function unzipEntries(bytes) {
   const zip = Buffer.from(bytes);
   const files = [];
   for (let i = 0; i + 46 < zip.length; i++) {
@@ -64,10 +71,13 @@ function unzipLogText(bytes) {
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
     const compressed = zip.subarray(dataStart, dataStart + compressedSize);
     const content = method === 8 ? inflateRawSync(compressed) : method === 0 ? compressed : Buffer.alloc(0);
-    if (name.endsWith(".txt")) files.push(content.toString("utf8"));
+    files.push({name,content});
     i += 45 + nameLength + extraLength + commentLength;
   }
-  return files.join("\n");
+  return files;
+}
+function unzipLogText(bytes) {
+  return unzipEntries(bytes).filter(file => file.name.endsWith(".txt")).map(file => file.content.toString("utf8")).join("\n");
 }
 async function firstError(job, token, apiBase) {
   if (!job || job.conclusion !== "failure") return null;
@@ -82,7 +92,7 @@ async function firstError(job, token, apiBase) {
     return line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`;
   } catch (error) { return clean(`First failing step: ${failedStep}; ${error.message}`); }
 }
-export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = []) {
+export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
     "procurement-contract":"Procurement/Supplier contract gate",
@@ -127,20 +137,37 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
-      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => {
+      const uiCheckNames = layer === "ui"
+        ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD"]
+        : layer === "ux"
+          ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"]
+          : [];
+      const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
+      const hasUiEvidence = (layer === "ui" || layer === "ux") && uiChecks.length === uiCheckNames.length;
+      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence && ids.every(jobId => {
         const job = byName.get(jobId);
         return jobId === "browser-smoke" && !job?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success");
       });
       const rawStatus = ids.length ? aggregate(statuses) : "NOT_RUN";
-      const status = captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus;
-      const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
+      const uiStatus = hasUiEvidence
+        ? uiChecks.some(check => check.status === "FAIL") ? "FAIL"
+          : uiChecks.some(check => check.status === "BLOCKED") ? "BLOCKED"
+          : uiChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
+        : null;
+      const status = uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
+      const evidence = linked.map(job => ({
+        job:job.name,status:uiStatus || statusOf(job),workflow_job_status:statusOf(job),
+        checks:hasUiEvidence ? uiChecks.map(check => ({label:check.label,status:check.status})) : undefined,
+        job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)
+      }));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
       return [layer,{status,jobs:ids,evidence,first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
-    const firstFailed = Object.values(layers).flatMap(x=>x.evidence).find(x=>x.status==="FAIL");
-    return {id,name,status,layers,first_error:null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
+    const firstFailedLayer = Object.entries(layers).find(([,layer]) => layer.status === "FAIL");
+    const firstFailed = firstFailedLayer?.[1].evidence.find(x => x.status === "FAIL");
+    return {id,name,status,layers,first_error:null,first_failure_layer:firstFailedLayer?.[0] || null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
   });
   const raw = Object.fromEntries(Object.entries(GATE_ENV).map(([k,v])=>[k,env[v]]));
   const gates = Object.fromEntries(Object.entries(raw).map(([name,result])=>[
@@ -172,8 +199,10 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const mappedLayerCount = CONTRACT.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
   const browserArtifacts = artifactLinks.filter(a => /browser-smoke|screenshot/i.test(a.name));
   const browserJob = byName.get("browser-smoke");
-  const browserValidated = Boolean(browserJob?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success"));
-  const visualCapture = { status: !browserArtifacts.length ? "NOT_CAPTURED" : browserValidated ? "CAPTURED_AND_VALIDATED" : "CAPTURED_NOT_VISUALLY_VALIDATED", artifacts: browserArtifacts, validation_note: browserValidated ? "Desktop/mobile viewport, overflow, accessibility and interaction assertions passed; inspect the machine-readable UI/UX artifact for individual checks." : "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
+  const uiRequired = ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"];
+  const uiChecksComplete = uiRequired.every(label => browserUiReport?.checks?.some(check => check.label === label));
+  const browserValidated = uiChecksComplete && uiRequired.every(label => browserUiReport.checks.find(check => check.label === label)?.status === "PASS");
+  const visualCapture = { status: !browserArtifacts.length ? "NOT_CAPTURED" : browserValidated ? "CAPTURED_AND_VALIDATED" : "CAPTURED_NOT_VISUALLY_VALIDATED", artifacts: browserArtifacts, checks: browserUiReport?.checks || [], validation_note: browserValidated ? "Desktop/mobile viewport, overflow, accessibility and interaction assertions passed; security/API probes are reported separately from UI/UX." : "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
   const learningGuideUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.CANDIDATE_SHA ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/blob/${env.CANDIDATE_SHA}/docs/acceptance/18-domain-acceptance.md` : null;
   return {
     schema_version:3, product:"D’Lice Business System Acceptance & Learning Dashboard",
@@ -186,12 +215,24 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
 }
 async function main() {
   const env=process.env, token=env.GITHUB_TOKEN, apiBase=`https://api.github.com/repos/${env.GITHUB_REPOSITORY}`;
-  let jobs=[], artifacts=[];
+  let jobs=[], artifacts=[], browserUiReport=null;
   if (token && env.GITHUB_RUN_ID) {
-    try { const [j,a]=await Promise.all([apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/jobs?per_page=100`,token),apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/artifacts?per_page=100`,token)]); jobs=j.jobs||[]; artifacts=a.artifacts||[]; }
-    catch(error) { console.error("Evidence API lookup warning:",clean(error.message)); }
+    try {
+      const [j,a]=await Promise.all([apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/jobs?per_page=100`,token),apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/artifacts?per_page=100`,token)]);
+      jobs=j.jobs||[]; artifacts=a.artifacts||[];
+      const browserArtifact=artifacts.find(item => /browser-smoke-results/i.test(item.name));
+      if (browserArtifact) {
+        try {
+          const response=await fetch(`${apiBase}/actions/artifacts/${browserArtifact.id}/zip`,{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"}});
+          if (!response.ok) throw new Error(`artifact download returned HTTP ${response.status}`);
+          const entries=unzipEntries(Buffer.from(await response.arrayBuffer()));
+          const uiFile=entries.find(file => file.name.endsWith("ui-ux-validation.json"));
+          if (uiFile) browserUiReport=JSON.parse(uiFile.content.toString("utf8"));
+        } catch(error) { console.error("Browser UI/UX evidence lookup warning:",clean(error.message)); }
+      }
+    } catch(error) { console.error("Evidence API lookup warning:",clean(error.message)); }
   }
-  const report=buildAcceptanceSummary(env,jobs,artifacts);
+  const report=buildAcceptanceSummary(env,jobs,artifacts,browserUiReport);
   if (token) {
     for (const domain of report.domains) {
       for (const layer of Object.values(domain.layers)) {
