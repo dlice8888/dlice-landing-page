@@ -141,12 +141,27 @@ try {
   });
 
   await check("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", async () => {
-    assert.ok(runtimeDiagnostics.expected_fail_closed_denials.length > 0,
-      "expected 423 denial was not observed for a protected public tenant-routing action");
-    for (const denial of runtimeDiagnostics.expected_fail_closed_denials) {
-      assert.ok(["list-online-branches", "list-products", "create-order"].includes(denial.action));
-      assert.equal(denial.status, 423);
-    }
+    // Exercise the protected read-only catalog action explicitly. UI rendering is
+    // not required to call this endpoint, so relying on incidental page traffic
+    // would make the security acceptance probe nondeterministic.
+    const response = await desktop.request.post("https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders", {
+      headers: { origin: parsed.origin, "content-type": "application/json" },
+      data: { action: "list-products" },
+      timeout: 20000,
+    });
+    let body = {};
+    try { body = await response.json(); } catch {}
+    const responseHeaders = response.headers();
+    const expectedMessage = typeof body.error === "string" && /routing tenant dan isolasi katalog\/pesanan terverifikasi/i.test(body.error);
+    assert.equal(response.status(), 423, `expected fail-closed HTTP 423, received ${response.status()}`);
+    assert.ok(expectedMessage, "423 response did not carry the expected tenant-routing fail-closed reason");
+    assert.equal(responseHeaders["access-control-allow-origin"], parsed.origin, "CORS origin must be restricted to the exact Staging Preview");
+    runtimeDiagnostics.expected_fail_closed_denials.push({
+      status: response.status(), action: "list-products",
+      url: "https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders",
+      reason: "PUBLIC_TENANT_ROUTING_RELEASED=false; deny-by-design",
+    });
+    assert.ok(runtimeDiagnostics.expected_fail_closed_denials.length > 0);
   });
 
   const homepage = await browser.newPage({ viewport: { width: 390, height: 844 } });
