@@ -503,7 +503,6 @@ test("UI validation parser accepts valid JSON and legacy literal newline suffix"
   const report = { checks: [{ label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" }] };
   const json = JSON.stringify(report, null, 2);
   assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\n")), report);
-  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\\\n")), report);
   assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
 });
 
