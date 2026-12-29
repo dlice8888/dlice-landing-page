@@ -28,7 +28,16 @@ async function configurePage(page) {
   page.on("console", message => { if (message.type() === "error") runtimeDiagnostics.console_errors.push(message.text().slice(0, 300)); });
   page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
   page.on("requestfailed", request => runtimeDiagnostics.failed_requests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || ""}`.slice(0, 400)));
-  if (bypassSecret) await page.setExtraHTTPHeaders({ "x-vercel-protection-bypass": bypassSecret });
+  if (bypassSecret) {
+    await page.route("**/*", async route => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname === parsed.hostname) {
+        await route.continue({ headers: { ...route.request().headers(), "x-vercel-protection-bypass": bypassSecret } });
+      } else {
+        await route.continue();
+      }
+    });
+  }
 }
 async function assertNotVercelProtection(page) {
   const title = await page.title().catch(() => "");
