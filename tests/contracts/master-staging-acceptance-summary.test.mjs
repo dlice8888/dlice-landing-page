@@ -606,15 +606,16 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
     GITHUB_SERVER_URL: "https://github.com",
   });
   assert.equal(report.coverage.test_inventory_total, 263);
-  assert.equal(report.coverage.test_inventory_wired, 260);
-  assert.equal(report.coverage.test_inventory_not_wired, 3);
+  assert.equal(report.coverage.test_inventory_wired, 263);
+  assert.equal(report.coverage.test_inventory_not_wired, 0);
   assert.equal(report.coverage.test_inventory_domain_layer_cells, 96);
   const franchise = report.domains.find(domain => domain.id === "D13");
   assert.ok(franchise.layers.business_process.tests.some(test => test.path === "tests/contracts/franchise-expansion-contract.test.mjs"));
-  const unrun = report.test_inventory.tests.find(test => test.path === "supabase/functions/staging-tenant-session/claims_test.ts");
-  assert.equal(unrun.execution_state, "NOT_WIRED");
-  assert.equal(unrun.source_url, "https://github.com/dlice8888/dlice-landing-page/blob/inventory-sha/supabase/functions/staging-tenant-session/claims_test.ts");
-  assert.ok(report.domains.find(domain => domain.id === "D16").layers.security.tests.some(test => test.path === unrun.path));
+  const wired = report.test_inventory.tests.find(test => test.path === "supabase/functions/staging-tenant-session/claims_test.ts");
+  assert.equal(wired.execution_state, "WIRED");
+  assert.deepEqual(wired.execution_job_ids, ["quality-contracts"]);
+  assert.equal(wired.source_url, "https://github.com/dlice8888/dlice-landing-page/blob/inventory-sha/supabase/functions/staging-tenant-session/claims_test.ts");
+  assert.ok(report.domains.find(domain => domain.id === "D16").layers.security.tests.some(test => test.path === wired.path));
 });
 
 test("wired domain test evidence stays PARTIAL when only the global quality suite passes", () => {
