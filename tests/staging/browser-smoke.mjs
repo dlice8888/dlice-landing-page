@@ -22,11 +22,11 @@ if (!parsed.hostname.endsWith(".vercel.app") || ["dlice.vercel.app", "dlice-land
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const results = [];
-const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_requests: [] };
+const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_requests: [], http_errors: [] };
 await mkdir("artifacts/ui-ux", { recursive: true });
 async function configurePage(page) {
   page.on("console", message => { if (message.type() === "error") runtimeDiagnostics.console_errors.push(message.text().slice(0, 300)); });
-  page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
+  page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));\n  page.on("response", response => { if (response.status() >= 400) runtimeDiagnostics.http_errors.push({ status: response.status(), method: response.request().method(), url: response.url().slice(0, 500) }); });
   page.on("requestfailed", request => runtimeDiagnostics.failed_requests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || ""}`.slice(0, 400)));
   if (bypassSecret) {
     await page.route("**/*", async route => {
@@ -132,7 +132,7 @@ try {
 const failed = results.filter((x) => x.status === "FAIL");
 const uiUxReport = { schema_version: 1, preview_host: parsed.hostname, checks: results, diagnostics: runtimeDiagnostics, summary: { passed: results.filter(x => x.status === "PASS").length, failed: failed.length, blocked: results.filter(x => x.status === "BLOCKED").length }, visual_validation: { desktop_viewport: "1440x900", mobile_viewports: ["Pixel 7", "390x844"], checks: ["horizontal_overflow", "semantic_headings", "accessible_jobdesk_selector_name", "mobile_touch_target", "role_switch_interaction", "http_status", "deployment_protection"] } };
 await (await import("node:fs/promises")).writeFile("artifacts/ui-ux/ui-ux-validation.json", JSON.stringify(uiUxReport, null, 2) + "\\n");
-if (runtimeDiagnostics.console_errors.length || runtimeDiagnostics.page_errors.length) { console.error("FAIL browser runtime diagnostics", JSON.stringify(runtimeDiagnostics)); process.exitCode = 1; }
+if (runtimeDiagnostics.console_errors.length || runtimeDiagnostics.page_errors.length || runtimeDiagnostics.http_errors.length) { console.error("FAIL browser runtime diagnostics", JSON.stringify(runtimeDiagnostics)); process.exitCode = 1; }
 const blocked = results.filter((x) => x.status === "BLOCKED");
 console.log(`Browser summary: ${results.filter((x) => x.status === "PASS").length} PASS, ${failed.length} FAIL, ${blocked.length} BLOCKED.`);
 if (failed.length) process.exit(1);
