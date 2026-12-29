@@ -1500,10 +1500,15 @@
     {
       "path": "supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts",
       "domain_ids": [
-        "D18"
+        "D07",
+        "D11",
+        "D17"
       ],
       "layer_ids": [
-        "business_process"
+        "database",
+        "backend_api",
+        "integrations",
+        "security"
       ],
       "execution_job_ids": [],
       "execution_state": "NOT_WIRED"
@@ -1511,10 +1516,12 @@
     {
       "path": "supabase/functions/staging-tenant-session/claims_test.ts",
       "domain_ids": [
-        "D18"
+        "D15",
+        "D16"
       ],
       "layer_ids": [
-        "business_process"
+        "backend_api",
+        "security"
       ],
       "execution_job_ids": [],
       "execution_state": "NOT_WIRED"
@@ -3933,10 +3940,14 @@
       "path": "tests/contracts/procurement-settlement-byte-verify-contract.test.mjs",
       "domain_ids": [
         "D07",
-        "D11"
+        "D11",
+        "D17"
       ],
       "layer_ids": [
-        "business_process"
+        "database",
+        "backend_api",
+        "integrations",
+        "security"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -5298,10 +5309,13 @@
       "path": "tests/staging/provision-qa-finance-controller.contract.test.mjs",
       "domain_ids": [
         "D11",
-        "D12"
+        "D12",
+        "D15"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "backend_api",
+        "security"
       ],
       "execution_job_ids": [],
       "execution_state": "NOT_WIRED"
