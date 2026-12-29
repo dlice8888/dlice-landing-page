@@ -894,3 +894,19 @@ test("browser smoke recognizes only verified public tenant-routing 423 responses
   assert.match(source, /access-control-allow-origin/);
   assert.match(source, /runtimeDiagnostics\.http_errors\.push/);
 });
+
+
+test("business-system dashboard publishes domain/layer status counts and a traceable first issue", () => {
+  const report = buildAcceptanceSummary({ ...passing, CONFIRM_MUTATIONS: "false" });
+  assert.deepEqual(report.status_counts.domains.NOT_RUN, 18);
+  assert.deepEqual(report.status_counts.layers.NOT_RUN, 144);
+  assert.equal(report.domains.length, 18);
+  for (const domain of report.domains) {
+    assert.ok(domain.first_issue, domain.id + " must expose its first non-PASS layer");
+    assert.ok(domain.first_issue.layer);
+    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","IN_PROGRESS","NOT_RUN"].includes(domain.first_issue.status));
+    assert.ok(Array.isArray(domain.first_issue.jobs));
+    assert.ok(Array.isArray(domain.first_issue.tests));
+    assert.ok(Array.isArray(domain.first_issue.artifacts));
+  }
+});
