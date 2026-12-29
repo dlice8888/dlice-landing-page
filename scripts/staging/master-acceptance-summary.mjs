@@ -130,7 +130,42 @@ export function parseUiValidationReport(content) {
   // Accept them for historical evidence while the producer now emits a real newline.
   return JSON.parse(source.replace(/\\n\s*$/, "").trimEnd());
 }
-export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null, migrationProvenance = null) {
+
+function parseJsonlRows(content) {
+  return String(content ?? "").split(/\r?\n/).filter(line => line.trim()).map((line,index) => {
+    try { return JSON.parse(line); }
+    catch (error) { throw new Error("Invalid JSONL evidence at line " + (index + 1) + ": " + error.message); }
+  });
+}
+const probeStatus = row => {
+  if (!row || row.executed !== true) return "BLOCKED";
+  if (row.status === "PASS") return "PASS";
+  if (row.status === "FAIL") return "FAIL";
+  if (row.status === "BLOCKED" || row.status === "SKIPPED") return "BLOCKED";
+  return "BLOCKED";
+};
+export function parseTenantIsolationEvidence(content) {
+  const rows = parseJsonlRows(content);
+  const required = Array.from({length:15},(_,index)=>"P"+String(index+1).padStart(2,"0"));
+  const probes = rows.filter(row => /^P[0-9]{2}$/.test(String(row.probeId || "")));
+  const byId = new Map(probes.map(row => [row.probeId,row]));
+  const missing = required.filter(id => !byId.has(id));
+  const unexecuted = required.filter(id => byId.has(id) && byId.get(id).executed !== true);
+  const failed = required.filter(id => byId.has(id) && byId.get(id).status === "FAIL");
+  const blocked = required.filter(id => byId.has(id) && ["BLOCKED","SKIPPED"].includes(byId.get(id).status));
+  const status = failed.length ? "FAIL" : missing.length || unexecuted.length || blocked.length ? "BLOCKED"
+    : required.every(id => byId.get(id).status === "PASS") ? "PASS" : "BLOCKED";
+  return {status,required:15,executed:required.length-missing.length-unexecuted.length,pass:required.filter(id=>byId.get(id)?.status==="PASS" && byId.get(id)?.executed===true).length,fail:failed.length,blocked:blocked.length+missing.length+unexecuted.length,missing,unexecuted,probes:required.map(id=>({probe_id:id,status:byId.has(id)?probeStatus(byId.get(id)):"NOT_RUN",executed:byId.get(id)?.executed===true}))};
+}
+export function parseCrossModuleEvidence(content) {
+  const rows = parseJsonlRows(content);
+  const probes = rows.filter(row => row.probeId && row.probeId !== "FIXTURE");
+  const finance = probes.find(row => row.probeId === "FINANCE-OWN-TENANT-READ") || null;
+  const counts = {pass:probes.filter(row=>row.status==="PASS" && row.executed===true).length,fail:probes.filter(row=>row.status==="FAIL" && row.executed===true).length,blocked:probes.filter(row=>row.status==="BLOCKED" || row.status==="SKIPPED" || row.executed!==true).length};
+  return {status:counts.fail?"FAIL":counts.blocked?"BLOCKED":probes.length && counts.pass===probes.length?"PASS":"NOT_RUN",counts,probe_count:probes.length,finance_own_tenant_read:finance?{probe_id:finance.probeId,status:probeStatus(finance),executed:finance.executed===true,authorization_evaluated:finance.authorizationEvaluated===true,http_status:finance.evidence?.httpStatus ?? null,expected_http_status:finance.evidence?.expectedHttpStatus ?? null,actual_result:finance.actualResult ?? null}:null,probes:probes.map(row=>({probe_id:row.probeId,status:probeStatus(row),executed:row.executed===true,authorization_evaluated:row.authorizationEvaluated===true,http_status:row.evidence?.httpStatus ?? null,actual_result:row.actualResult ?? null}))};
+}
+ 
+export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null, migrationProvenance = null, tenantIsolationEvidence = null, crossModuleEvidence = null) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
     "procurement-contract":"Procurement/Supplier contract gate",
@@ -193,7 +228,10 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         : wiredTestEvidence.every(test => test.status === "PASS") ? "PASS"
         : wiredTestEvidence.some(test => test.status === "IN_PROGRESS") ? "IN_PROGRESS" : "NOT_RUN";
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
-      const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
+      const financeProbe = id === "D11" && ["backend_api","security"].includes(layer) ? crossModuleEvidence?.finance_own_tenant_read : null;
+      const statuses = ids.map(jobId => jobId === "tenant-isolation"
+        ? (tenantIsolationEvidence?.status || "BLOCKED") : statusOf(byName.get(jobId)));
+      if (financeProbe) statuses.push(financeProbe.status);
       const mappedCheckNames = CHECKS.get(id)?.[layer] || [];
       const mappedChecks = mappedCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
       const hasMappedCheckEvidence = mappedCheckNames.length > 0 && mappedChecks.length === mappedCheckNames.length;
@@ -239,12 +277,15 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         const job = byName.get(jobId);
         if (!job) return null;
         const subcheckStatus = hasMappedCheckEvidence && jobId === "browser-smoke" ? mappedCheckStatus : null;
+        const tenantSubcheckStatus = jobId === "tenant-isolation" ? (tenantIsolationEvidence?.status || "BLOCKED") : null;
         return {
-          job:job.name,status:subcheckStatus || uiStatus || statusOf(job),workflow_job_status:statusOf(job),
+          job:job.name,status:subcheckStatus || uiStatus || tenantSubcheckStatus || statusOf(job),workflow_job_status:statusOf(job),
           checks:hasMappedCheckEvidence ? mappedChecks.map(check => ({label:check.label,status:check.status})) : undefined,
+          subcheck:tenantSubcheckStatus ? "P01-P15 tenant-isolation JSONL" : undefined,
           job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)
         };
       }).filter(Boolean);
+      if (financeProbe) evidence.push({job:"Cross-module FINANCE-OWN-TENANT-READ",status:financeProbe.status,workflow_job_status:statusOf(byName.get("tenant-isolation")),subcheck:"cross-module-negative-evidence.jsonl",http_status:financeProbe.http_status,authorization_evaluated:financeProbe.authorization_evaluated,url:runUrl});
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
       return [layer,{status,jobs:ids,evidence,tests:testEvidence,test_summary:{total:testEvidence.length,wired:wiredTestEvidence.length,not_wired:testEvidence.filter(test => test.execution_state === "NOT_WIRED").length,status:testLayerStatus || "NOT_RUN"},first_error:null,first_issue:(evidence.find(item => item.status !== "PASS") || testEvidence.flatMap(item => item.execution || []).find(item => item.status !== "PASS")) ? `${(evidence.find(item => item.status !== "PASS") || testEvidence.flatMap(item => item.execution || []).find(item => item.status !== "PASS")).status}: ${(evidence.find(item => item.status !== "PASS") || testEvidence.flatMap(item => item.execution || []).find(item => item.status !== "PASS")).job || (evidence.find(item => item.status !== "PASS") || testEvidence.flatMap(item => item.execution || []).find(item => item.status !== "PASS")).path || "mapped test evidence"}` : status !== "PASS" ? `${status}: no directly executed evidence for this layer` : null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
@@ -265,10 +306,17 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     name==="branch_concurrency_preflight" && result==="success" && env.BRANCH_CONCURRENCY_EXECUTED!=="true" ? "BLOCKED" :
     result==="success" ? "PASS" : result==="failure" ? "FAIL" : "BLOCKED"
   ]));
+  gates.tenant_isolation_p01_p15 = tenantIsolationEvidence?.status || "BLOCKED";
+  gates.cross_module_write_boundaries = crossModuleEvidence?.probe_count ? crossModuleEvidence.status : "BLOCKED";
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] !== "BLOCKED") continue;
     blockedReasons[name] =
+      name === "tenant_isolation_p01_p15" && !tenantIsolationEvidence ? "tenant_isolation_subsuite_artifact_missing" :
+      name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
+      name === "cross_module_write_boundaries" && !crossModuleEvidence?.probe_count ? "cross_module_subsuite_artifact_missing" :
+      name === "cross_module_write_boundaries" && crossModuleEvidence?.status === "BLOCKED" ? "cross_module_probes_blocked_or_not_authorization_evaluated" :
+      name === "tenant_isolation_p01_p15" && tenantIsolationEvidence.status === "BLOCKED" ? "tenant_isolation_subsuite_incomplete_or_unexecuted" :
       name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
       name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
       name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true" ? "backup_restore_step_not_executed" :
@@ -315,12 +363,12 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     run_url:runUrl, status:hasFailure?"FAIL":allPass?"PASS":"BLOCKED",
     gates, blocked_reasons:blockedReasons, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
     domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount,test_inventory_total:testInventorySummary.total,test_inventory_wired:testInventorySummary.wired,test_inventory_not_wired:testInventorySummary.not_wired,test_inventory_domain_layer_cells:testInventorySummary.domain_layer_cells,domain_layers_with_any_evidence:testInventorySummary.domain_layer_cells_with_any_evidence,domain_layers_without_any_evidence:testInventorySummary.domain_layer_cells_without_any_evidence,test_only_domain_layers:testInventorySummary.test_only_cells,job_only_domain_layers:testInventorySummary.job_only_cells}, learning_guide_url:learningGuideUrl, visual_capture:visualCapture, test_inventory:testInventorySummary, domains:domainRows,
-    artifacts:artifactLinks, migration_provenance:migrationProvenance || {status:"NOT_RUN",count:0,provenance_verified:false,order_verified:false,checksum:{verified:false}}, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
+    artifacts:artifactLinks, tenant_isolation_evidence:tenantIsolationEvidence || {status:"NOT_RUN",required:15,executed:0,pass:0,fail:0,blocked:15}, cross_module_evidence:crossModuleEvidence || {status:"NOT_RUN",probe_count:0,counts:{pass:0,fail:0,blocked:0},finance_own_tenant_read:null}, migration_provenance:migrationProvenance || {status:"NOT_RUN",count:0,provenance_verified:false,order_verified:false,checksum:{verified:false}}, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
   };
 }
 async function main() {
   const env=process.env, token=env.GITHUB_TOKEN, apiBase=`https://api.github.com/repos/${env.GITHUB_REPOSITORY}`;
-  let jobs=[], artifacts=[], browserUiReport=null, migrationProvenance=null;
+  let jobs=[], artifacts=[], browserUiReport=null, migrationProvenance=null, tenantIsolationEvidence=null, crossModuleEvidence=null;
   if (token && env.GITHUB_RUN_ID) {
     try {
       const [j,a]=await Promise.all([apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/jobs?per_page=100`,token),apiJson(`${apiBase}/actions/runs/${env.GITHUB_RUN_ID}/artifacts?per_page=100`,token)]);
@@ -335,6 +383,18 @@ async function main() {
           if (uiFile) browserUiReport=parseUiValidationReport(uiFile.content);
         } catch(error) { console.error("Browser UI/UX evidence lookup warning:",clean(error.message)); }
       }
+      const tenantArtifact=artifacts.find(item => /staging-tenant-isolation-evidence/i.test(item.name));
+      if (tenantArtifact) {
+        try {
+          const response=await fetch(`${apiBase}/actions/artifacts/${tenantArtifact.id}/zip`,{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"}});
+          if (!response.ok) throw new Error(`artifact download returned HTTP ${response.status}`);
+          const entries=unzipEntries(Buffer.from(await response.arrayBuffer()));
+          const tenantFile=entries.find(file => file.name.endsWith("staging-tenant-isolation-evidence.jsonl"));
+          const crossFile=entries.find(file => file.name.endsWith("cross-module-negative-evidence.jsonl"));
+          if (tenantFile) tenantIsolationEvidence=parseTenantIsolationEvidence(tenantFile.content);
+          if (crossFile) crossModuleEvidence=parseCrossModuleEvidence(crossFile.content);
+        } catch(error) { console.error("Tenant/cross-module subcheck evidence lookup warning:",clean(error.message)); }
+      }
       const migrationArtifact=artifacts.find(item => /staging-migration-history-reconciliation/i.test(item.name));
       if (migrationArtifact) {
         try {
@@ -348,7 +408,7 @@ async function main() {
       }
     } catch(error) { console.error("Evidence API lookup warning:",clean(error.message)); }
   }
-  const report=buildAcceptanceSummary(env,jobs,artifacts,browserUiReport,migrationProvenance);
+  const report=buildAcceptanceSummary(env,jobs,artifacts,browserUiReport,migrationProvenance,tenantIsolationEvidence,crossModuleEvidence);
   if (token) {
     for (const domain of report.domains) {
       for (const layer of Object.values(domain.layers)) {
