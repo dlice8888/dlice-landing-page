@@ -472,6 +472,12 @@ test("first error extraction ignores Git checkout branch names and prefers real 
     "##[error]Process completed with exit code 1.",
   ].join(String.fromCharCode(10));
   assert.equal(extractFirstErrorLine(log), "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute");
+  const browserLog = [
+    "2026-12-29T12:14:56Z ✔ read-only reconciliation with four or five exact pending hosted migrations is BLOCKED for E6, not FAIL (2.9ms)",
+    "2026-12-29T12:14:57Z FAIL BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED expected 423 denial",
+    "##[error]Process completed with exit code 1.",
+  ].join(String.fromCharCode(10));
+  assert.equal(extractFirstErrorLine(browserLog), "2026-12-29T12:14:57Z FAIL BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED expected 423 denial");
 });
 
 test("a passing security subcheck cannot waive other skipped tenant-security evidence", () => {
